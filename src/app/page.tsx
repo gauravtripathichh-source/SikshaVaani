@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowUpRight, BookOpen, BriefcaseBusiness, CalendarDays, FileText, GraduationCap, IndianRupee, Landmark, Search, ShieldCheck, Sparkles } from "lucide-react";
 
 const categories = [
@@ -16,7 +17,7 @@ export default function HomePage() {
     <>
       <div className="topline"><div className="container topline-inner"><span>मध्यप्रदेश के शिक्षकों के लिए सूचना एवं संसाधन मंच</span><span>सही जानकारी • सरल भाषा • मूल स्रोत के साथ</span></div></div>
       <header className="header"><div className="container header-inner">
-        <a className="brand" href="/" aria-label="ShikshaVaani Home"><span className="brand-mark">शि</span><span><span className="brand-name">ShikshaVaani</span><span className="brand-tag">शिक्षकों तक सही सूचना, सरल भाषा में</span></span></a>
+        <Link className="brand" href="/" aria-label="ShikshaVaani Home"><span className="brand-mark">शि</span><span><span className="brand-name">ShikshaVaani</span><span className="brand-tag">शिक्षकों तक सही सूचना, सरल भाषा में</span></span></a>
         <nav className="nav" aria-label="मुख्य नेविगेशन"><a href="#updates">ताज़ा अपडेट</a><a href="#categories">श्रेणियाँ</a><a href="#resources">संसाधन</a><a href="#about">हमारे बारे में</a></nav>
         <a className="header-cta" href="#updates">नवीनतम जानकारी <ArrowUpRight size={15} /></a>
       </div></header>
@@ -54,7 +55,7 @@ export default function HomePage() {
 
         <section className="section updates" id="about"><div className="container"><div className="section-head"><div><div className="section-kicker">हमारी प्रतिबद्धता</div><h2 className="section-title">शिक्षकों के समय और भरोसे का सम्मान</h2><p className="section-desc">ShikshaVaani का उद्देश्य सूचनाओं को केवल दोहराना नहीं, बल्कि उन्हें समझने योग्य और उपयोगी बनाना है।</p></div></div></div></section>
       </main>
-      <footer className="footer"><div className="container"><div className="footer-grid"><div><a className="brand" href="/"><span className="brand-mark">शि</span><span className="brand-name" style={{color:"#fff"}}>ShikshaVaani</span></a><p>मध्यप्रदेश के शिक्षकों के लिए शिक्षा विभाग की सूचनाएँ, सरल हिंदी व्याख्या और शैक्षणिक संसाधन।</p></div><div className="footer-links"><a href="#about">हमारे बारे में</a><a href="/contact">संपर्क</a><a href="/privacy">गोपनीयता</a><a href="/disclaimer">अस्वीकरण</a></div></div><div className="footer-bottom">© {new Date().getFullYear()} ShikshaVaani. यह पोर्टल सरकारी विभाग की आधिकारिक वेबसाइट नहीं है।</div></div></footer>
+      <footer className="footer"><div className="container"><div className="footer-grid"><div><Link className="brand" href="/"><span className="brand-mark">शि</span><span className="brand-name" style={{color:"#fff"}}>ShikshaVaani</span></Link><p>मध्यप्रदेश के शिक्षकों के लिए शिक्षा विभाग की सूचनाएँ, सरल हिंदी व्याख्या और शैक्षणिक संसाधन।</p></div><div className="footer-links"><a href="#about">हमारे बारे में</a><a href="/contact">संपर्क</a><a href="/privacy">गोपनीयता</a><a href="/disclaimer">अस्वीकरण</a></div></div><div className="footer-bottom">© {new Date().getFullYear()} ShikshaVaani. यह पोर्टल सरकारी विभाग की आधिकारिक वेबसाइट नहीं है।</div></div></footer>
     </>
   );
 }
