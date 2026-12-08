@@ -17,7 +17,7 @@ export default function HomePage() {
     <>
       <div className="topline"><div className="container topline-inner"><span>मध्यप्रदेश के शिक्षकों के लिए सूचना एवं संसाधन मंच</span><span>सही जानकारी • सरल भाषा • मूल स्रोत के साथ</span></div></div>
       <header className="header"><div className="container header-inner">
-        <Link className="brand" href="/" aria-label="ShikshaVaani Home"><span className="brand-mark">शि</span><span><span className="brand-name">ShikshaVaani</span><span className="brand-tag">शिक्षकों तक सही सूचना, सरल भाषा में</span></span></a>
+        <Link className="brand" href="/" aria-label="ShikshaVaani Home"><span className="brand-mark">शि</span><span><span className="brand-name">ShikshaVaani</span><span className="brand-tag">शिक्षकों तक सही सूचना, सरल भाषा में</span></span></Link>
         <nav className="nav" aria-label="मुख्य नेविगेशन"><a href="#updates">ताज़ा अपडेट</a><a href="#categories">श्रेणियाँ</a><a href="#resources">संसाधन</a><a href="#about">हमारे बारे में</a></nav>
         <a className="header-cta" href="#updates">नवीनतम जानकारी <ArrowUpRight size={15} /></a>
       </div></header>
