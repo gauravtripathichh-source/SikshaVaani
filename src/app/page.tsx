@@ -1,0 +1,60 @@
+import { ArrowUpRight, BookOpen, BriefcaseBusiness, CalendarDays, FileText, GraduationCap, IndianRupee, Landmark, Search, ShieldCheck, Sparkles } from "lucide-react";
+
+const categories = [
+  { icon: Landmark, title: "विभागीय आदेश", detail: "आदेश, परिपत्र और निर्देश" },
+  { icon: BriefcaseBusiness, title: "सेवा एवं नियम", detail: "नियुक्ति, पदोन्नति और अवकाश" },
+  { icon: IndianRupee, title: "वेतन एवं वित्त", detail: "वेतन, DA, पेंशन और वित्तीय सूचना" },
+  { icon: GraduationCap, title: "शिक्षा एवं अकादमिक", detail: "परीक्षा, प्रशिक्षण और पाठ्यक्रम" },
+  { icon: CalendarDays, title: "समय-सारणी एवं तिथियाँ", detail: "कैलेंडर, समय-सीमा और कार्यक्रम" },
+  { icon: BookOpen, title: "अध्ययन सामग्री", detail: "नोट्स और शिक्षण संसाधन" },
+  { icon: FileText, title: "पोर्टल अपडेट", detail: "Education Portal और अन्य सेवाएँ" },
+  { icon: Sparkles, title: "योजनाएँ एवं पहल", detail: "नई योजनाएँ और शैक्षणिक पहल" }
+];
+
+export default function HomePage() {
+  return (
+    <>
+      <div className="topline"><div className="container topline-inner"><span>मध्यप्रदेश के शिक्षकों के लिए सूचना एवं संसाधन मंच</span><span>सही जानकारी • सरल भाषा • मूल स्रोत के साथ</span></div></div>
+      <header className="header"><div className="container header-inner">
+        <a className="brand" href="/" aria-label="ShikshaVaani Home"><span className="brand-mark">शि</span><span><span className="brand-name">ShikshaVaani</span><span className="brand-tag">शिक्षकों तक सही सूचना, सरल भाषा में</span></span></a>
+        <nav className="nav" aria-label="मुख्य नेविगेशन"><a href="#updates">ताज़ा अपडेट</a><a href="#categories">श्रेणियाँ</a><a href="#resources">संसाधन</a><a href="#about">हमारे बारे में</a></nav>
+        <a className="header-cta" href="#updates">नवीनतम जानकारी <ArrowUpRight size={15} /></a>
+      </div></header>
+
+      <main>
+        <section className="hero"><div className="container hero-grid">
+          <div><span className="eyebrow"><span className="dot" /> मध्यप्रदेश शिक्षक सूचना मंच</span>
+            <h1>शिक्षा विभाग की हर ज़रूरी बात, <span>अब सरल भाषा में।</span></h1>
+            <p className="hero-copy">सरकारी आदेश, ताज़ा शिक्षा अपडेट और उपयोगी संसाधन—एक ही जगह। मूल स्रोत के साथ स्पष्ट जानकारी, ताकि आप समझ सकें कि क्या नया है और आपके लिए इसका क्या अर्थ है।</p>
+            <form className="search" action="/search"><Search size={20} color="#7b8799" style={{alignSelf:"center",marginLeft:10}}/><input name="q" placeholder="आदेश, वेतन, अवकाश, परीक्षा या कोई विषय खोजें…" aria-label="जानकारी खोजें"/><button type="submit">खोजें</button></form>
+            <div className="hero-note">हर प्रकाशित अपडेट के साथ स्रोत और सत्यापन की जानकारी दी जाएगी।</div>
+          </div>
+          <aside className="hero-card"><div className="hero-card-label">ShikshaVaani का उद्देश्य</div><h2>सिर्फ खबर नहीं, काम की जानकारी।</h2>
+            <div className="signal-row"><span className="signal-icon"><ShieldCheck size={18}/></span><span><strong>मूल स्रोत पर आधारित</strong><small>जहाँ संभव हो, आधिकारिक आदेश और लिंक साथ में</small></span></div>
+            <div className="signal-row"><span className="signal-icon"><BookOpen size={18}/></span><span><strong>सरल और स्पष्ट व्याख्या</strong><small>जटिल सरकारी भाषा को शिक्षक-केंद्रित रूप में</small></span></div>
+            <div className="signal-row"><span className="signal-icon"><Sparkles size={18}/></span><span><strong>अपडेट और रिपोर्ट अलग-अलग</strong><small>पुष्ट सूचना और मीडिया रिपोर्ट की स्पष्ट पहचान</small></span></div>
+          </aside>
+        </div></section>
+
+        <section className="section" id="categories"><div className="container">
+          <div className="section-head"><div><div className="section-kicker">अपनी ज़रूरत की जानकारी चुनें</div><h2 className="section-title">शिक्षकों के लिए प्रमुख विषय</h2><p className="section-desc">शिक्षा और शिक्षक सेवा से जुड़ी जानकारी, व्यवस्थित श्रेणियों में।</p></div><a className="text-link" href="#updates">सभी अपडेट देखें →</a></div>
+          <div className="category-grid">{categories.map(({icon:Icon,title,detail})=><a className="category" href="#updates" key={title}><span className="category-icon"><Icon size={19}/></span><strong>{title}</strong><small>{detail}</small></a>)}</div>
+        </div></section>
+
+        <section className="section updates" id="updates"><div className="container">
+          <div className="section-head"><div><div className="section-kicker">ताज़ा जानकारी</div><h2 className="section-title">नवीनतम अपडेट</h2><p className="section-desc">पुष्ट सरकारी सूचना और रिपोर्टेड खबरें अलग-अलग दिखाई जाएँगी।</p></div></div>
+          <div className="columns">
+            <article className="panel"><div className="panel-head"><h3>आधिकारिक अपडेट</h3><span className="status-pill">स्रोत से पुष्ट</span></div><div className="empty-state"><strong>पहली सत्यापित सूचना शीघ्र</strong><p>यहाँ विभागीय आदेश, परिपत्र और आधिकारिक घोषणाएँ मूल स्रोत के लिंक के साथ प्रकाशित होंगी।</p></div></article>
+            <article className="panel"><div className="panel-head"><h3>रिपोर्ट्स और सूत्रों के अनुसार</h3><span className="status-pill reported">रिपोर्टेड</span></div><div className="empty-state"><strong>विश्वसनीय रिपोर्ट की प्रतीक्षा</strong><p>यहाँ पहचाने जा सकने वाले समाचार स्रोतों की रिपोर्ट स्पष्ट attribution और पुष्टि की स्थिति के साथ दी जाएगी।</p></div></article>
+          </div>
+          <div className="trust-strip"><div className="trust-item"><strong>मूल स्रोत का संदर्भ</strong><span>पाठक मूल आदेश या रिपोर्ट तक पहुँच सकेंगे।</span></div><div className="trust-item"><strong>सत्यापन की स्पष्ट स्थिति</strong><span>पुष्ट और रिपोर्टेड जानकारी में साफ अंतर।</span></div><div className="trust-item"><strong>सरल हिंदी में समझ</strong><span>तथ्य, अर्थ और जरूरी अगला कदम।</span></div></div>
+        </div></section>
+
+        <section className="section" id="resources"><div className="container"><div className="section-head"><div><div className="section-kicker">सीखने और पढ़ाने के लिए</div><h2 className="section-title">शैक्षणिक संसाधन</h2><p className="section-desc">नोट्स, अध्ययन सामग्री और शिक्षण उपयोगी दस्तावेज़ों के लिए समर्पित स्थान।</p></div></div><div className="panel"><div className="empty-state"><strong>संसाधन पुस्तकालय तैयार किया जा रहा है</strong><p>सत्यापित और उपयोगी सामग्री व्यवस्थित रूप से उपलब्ध कराई जाएगी।</p></div></div></div></section>
+
+        <section className="section updates" id="about"><div className="container"><div className="section-head"><div><div className="section-kicker">हमारी प्रतिबद्धता</div><h2 className="section-title">शिक्षकों के समय और भरोसे का सम्मान</h2><p className="section-desc">ShikshaVaani का उद्देश्य सूचनाओं को केवल दोहराना नहीं, बल्कि उन्हें समझने योग्य और उपयोगी बनाना है।</p></div></div></div></section>
+      </main>
+      <footer className="footer"><div className="container"><div className="footer-grid"><div><a className="brand" href="/"><span className="brand-mark">शि</span><span className="brand-name" style={{color:"#fff"}}>ShikshaVaani</span></a><p>मध्यप्रदेश के शिक्षकों के लिए शिक्षा विभाग की सूचनाएँ, सरल हिंदी व्याख्या और शैक्षणिक संसाधन।</p></div><div className="footer-links"><a href="#about">हमारे बारे में</a><a href="/contact">संपर्क</a><a href="/privacy">गोपनीयता</a><a href="/disclaimer">अस्वीकरण</a></div></div><div className="footer-bottom">© {new Date().getFullYear()} ShikshaVaani. यह पोर्टल सरकारी विभाग की आधिकारिक वेबसाइट नहीं है।</div></div></footer>
+    </>
+  );
+}
