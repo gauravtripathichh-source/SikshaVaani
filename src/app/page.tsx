@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, BookOpen, BriefcaseBusiness, FileText, GraduationCap, Landmark, Lightbulb, Monitor, Search, ShieldCheck, Sparkles, Wallet, Bell } from "lucide-react";
+import { ArrowUpRight, BookOpen, BriefcaseBusiness, GraduationCap, Landmark, Lightbulb, Monitor, Search, ShieldCheck, Sparkles, Wallet, Bell } from "lucide-react";
 import { portalCategories } from "../lib/categories";
 
 const categoryIcons = {

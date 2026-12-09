@@ -3,8 +3,8 @@ import Link from "next/link";
 import { PublicPageLayout } from "../../components/public-shell";
 
 export const metadata: Metadata = {
-  title: "अस्वीकरण",
-  description: "ShikshaVaani पर उपलब्ध जानकारी के उपयोग और मूल सरकारी स्रोत के संबंध में सूचना।"
+  title: "अस्वीकरण — समीक्षा लंबित",
+  description: "ShikshaVaani के अस्वीकरण का समीक्षा-लंबित मसौदा।"
 };
 
 export default function DisclaimerPage() {
@@ -14,6 +14,7 @@ export default function DisclaimerPage() {
         <div className="page-breadcrumb"><Link href="/">मुखपृष्ठ</Link><span>/</span><strong>अस्वीकरण</strong></div>
         <div className="page-kicker">जानकारी का उपयोग</div>
         <h1 className="page-title">अस्वीकरण</h1>
+        <div className="page-callout page-callout-warning"><strong>समीक्षा लंबित — यह अंतिम कानूनी सूचना नहीं है</strong><p>इस मसौदे को वेबसाइट की वास्तविक संचालन व्यवस्था और लागू कानूनी आवश्यकताओं की विशेषज्ञ समीक्षा के बाद ही अंतिम माना जाएगा।</p></div>
         <section className="page-card">
           <h2>स्वतंत्र सूचना पोर्टल</h2>
           <p>ShikshaVaani मध्यप्रदेश स्कूल शिक्षा विभाग या किसी सरकारी प्राधिकरण की आधिकारिक वेबसाइट नहीं है। सरकारी लोगो, मुहर या आधिकारिक समर्थन का दावा नहीं किया जाता।</p>
