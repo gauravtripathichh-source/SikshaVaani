@@ -31,5 +31,12 @@ jobs:
         run: npm run lint
       - name: Build
         run: npm run build
+      - name: Verify Cloudflare static export
+        run: |
+          test -f out/index.html
+          test -f out/search/index.html
+          test -f out/reports/index.html
+          test -f out/category/department-orders/index.html
+          test -f out/404.html
       - name: Dependency security audit
         run: npm audit --audit-level=high
