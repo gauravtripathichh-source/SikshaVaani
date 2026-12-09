@@ -19,7 +19,7 @@ export default function HomePage() {
       <div className="topline"><div className="container topline-inner"><span>मध्यप्रदेश के शिक्षकों के लिए सूचना एवं संसाधन मंच</span><span>सही जानकारी • सरल भाषा • मूल स्रोत के साथ</span></div></div>
       <header className="header"><div className="container header-inner">
         <Link className="brand" href="/" aria-label="ShikshaVaani Home"><span className="brand-mark">शि</span><span><span className="brand-name">ShikshaVaani</span><span className="brand-tag">शिक्षकों तक सही सूचना, सरल भाषा में</span></span></Link>
-        <nav className="nav" aria-label="मुख्य नेविगेशन"><Link href="/updates">ताज़ा अपडेट</Link><Link href="#categories">श्रेणियाँ</Link><Link href="/resources">संसाधन</Link><Link href="/about">हमारे बारे में</Link></nav>
+        <nav className="nav" aria-label="मुख्य नेविगेशन"><Link href="/updates">ताज़ा अपडेट</Link><Link href="/reports">रिपोर्ट्स</Link><Link href="#categories">श्रेणियाँ</Link><Link href="/resources">संसाधन</Link><Link href="/about">हमारे बारे में</Link></nav>
         <Link className="header-cta" href="/search">खोजें <ArrowUpRight size={15} /></Link>
       </div></header>
 
@@ -47,7 +47,7 @@ export default function HomePage() {
           <div className="section-head"><div><div className="section-kicker">ताज़ा जानकारी</div><h2 className="section-title">नवीनतम अपडेट</h2><p className="section-desc">पुष्ट सरकारी सूचना और रिपोर्टेड खबरें अलग-अलग दिखाई जाएँगी।</p></div><Link className="text-link" href="/updates">अपडेट पृष्ठ देखें →</Link></div>
           <div className="columns">
             <article className="panel"><div className="panel-head"><h3>आधिकारिक अपडेट</h3><span className="status-pill">स्रोत से पुष्ट</span></div><div className="empty-state"><strong>पहली सत्यापित सूचना शीघ्र</strong><p>यहाँ विभागीय आदेश, परिपत्र और आधिकारिक घोषणाएँ मूल स्रोत के लिंक के साथ प्रकाशित होंगी।</p></div></article>
-            <article className="panel"><div className="panel-head"><h3>रिपोर्ट्स और सूत्रों के अनुसार</h3><span className="status-pill reported">रिपोर्टेड</span></div><div className="empty-state"><strong>विश्वसनीय रिपोर्ट की प्रतीक्षा</strong><p>यहाँ पहचाने जा सकने वाले समाचार स्रोतों की रिपोर्ट स्पष्ट attribution और पुष्टि की स्थिति के साथ दी जाएगी।</p></div></article>
+            <article className="panel"><div className="panel-head"><h3>रिपोर्ट्स और सूत्रों के अनुसार</h3><span className="status-pill reported">रिपोर्टेड</span></div><div className="empty-state"><strong>विश्वसनीय रिपोर्ट की प्रतीक्षा</strong><p>यहाँ पहचाने जा सकने वाले समाचार स्रोतों की रिपोर्ट स्पष्ट attribution और पुष्टि की स्थिति के साथ दी जाएगी।</p></div><div style={{padding:"0 20px 18px"}}><Link className="text-link" href="/reports">रिपोर्ट्स और स्रोत देखें →</Link></div></article>
           </div>
           <div className="trust-strip"><div className="trust-item"><strong>मूल स्रोत का संदर्भ</strong><span>पाठक मूल आदेश या रिपोर्ट तक पहुँच सकेंगे।</span></div><div className="trust-item"><strong>सत्यापन की स्पष्ट स्थिति</strong><span>पुष्ट और रिपोर्टेड जानकारी में साफ अंतर।</span></div><div className="trust-item"><strong>सरल हिंदी में समझ</strong><span>तथ्य, अर्थ और जरूरी अगला कदम।</span></div></div>
         </div></section>

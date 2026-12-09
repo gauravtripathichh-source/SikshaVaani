@@ -21,7 +21,7 @@ export default function UpdatesPage() {
         </section>
         <section className="page-card page-card-spaced">
           <div className="page-card-heading"><h2>रिपोर्ट्स और सूत्रों के अनुसार</h2><span className="page-status page-status-reported">रिपोर्टेड — पुष्टि अलग</span></div>
-          <div className="page-empty"><strong>अभी कोई attributed report सूचीबद्ध नहीं है</strong><p>रिपोर्टेड सामग्री को विभागीय आदेश नहीं बताया जाएगा। प्रत्येक प्रविष्टि के साथ प्रकाशक, मूल रिपोर्ट की तारीख और आधिकारिक पुष्टि की अलग स्थिति होगी।</p></div>
+          <div className="page-empty"><strong>अभी कोई attributed report सूचीबद्ध नहीं है</strong><p>रिपोर्टेड सामग्री को विभागीय आदेश नहीं बताया जाएगा। प्रत्येक प्रविष्टि के साथ प्रकाशक, मूल रिपोर्ट की तारीख और आधिकारिक पुष्टि की अलग स्थिति होगी।</p></div><div className="page-inline-links"><Link href="/reports">रिपोर्ट्स और स्रोत का अलग पृष्ठ देखें</Link></div>
         </section>
         <div className="page-inline-links"><Link href="/category/department-orders">विभागीय आदेश</Link><Link href="/search">विषय खोजें</Link></div>
       </div>

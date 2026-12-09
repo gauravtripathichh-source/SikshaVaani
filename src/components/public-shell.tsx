@@ -15,6 +15,7 @@ export function PublicPageLayout({ children }: { children: ReactNode }) {
           </Link>
           <nav className="page-nav" aria-label="मुख्य नेविगेशन">
             <Link href="/updates">ताज़ा अपडेट</Link>
+            <Link href="/reports">रिपोर्ट्स</Link>
             <Link href="/resources">संसाधन</Link>
             <Link href="/about">हमारे बारे में</Link>
           </nav>
