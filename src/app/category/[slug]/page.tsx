@@ -1,0 +1,75 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { PublicPageLayout } from "../../../components/public-shell";
+import { getCategoryBySlug, portalCategories } from "../../../lib/categories";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return portalCategories.map(({ slug }) => ({ slug }));
+}
+
+export async function generateMetadata({
+  params
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const category = getCategoryBySlug(slug);
+  if (!category) return { title: "श्रेणी नहीं मिली" };
+  return {
+    title: category.title,
+    description: category.description
+  };
+}
+
+export default async function CategoryPage({
+  params
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const category = getCategoryBySlug(slug);
+  if (!category) notFound();
+
+  return (
+    <PublicPageLayout>
+      <div className="container page-content">
+        <div className="page-breadcrumb"><Link href="/">मुखपृष्ठ</Link><span>/</span><span>श्रेणियाँ</span><span>/</span><strong>{category.shortTitle}</strong></div>
+        <div className="page-kicker">शिक्षक सूचना एवं संसाधन</div>
+        <h1 className="page-title">{category.title}</h1>
+        <p className="page-description">{category.description}</p>
+        <section className="page-card" aria-labelledby="category-content-heading">
+          <div className="page-card-heading">
+            <div>
+              <h2 id="category-content-heading">इस श्रेणी की सामग्री</h2>
+              <p>प्रकाशित सामग्री केवल स्रोत और संपादकीय जाँच पूरी होने के बाद दिखाई जाएगी।</p>
+            </div>
+            <span className="page-status">सत्यापित सामग्री लंबित</span>
+          </div>
+          <div className="page-empty">
+            <strong>अभी कोई सत्यापित सामग्री प्रकाशित नहीं है</strong>
+            <p>हम अपुष्ट आदेश, अनुमानित तारीखें या उदाहरण के नाम पर नकली सरकारी सूचना नहीं दिखाते। सामग्री उपलब्ध होने पर यहाँ मूल स्रोत, संबंधित तिथियाँ और लागू होने की स्थिति दी जाएगी।</p>
+          </div>
+        </section>
+        <div className="page-inline-links">
+          <Link href="/search">इस विषय को खोजें</Link>
+          <Link href="/updates">सभी अपडेट देखें</Link>
+          <Link href="/resources">संसाधन पुस्तकालय</Link>
+        </div>
+        <section className="page-related">
+          <h2>अन्य श्रेणियाँ</h2>
+          <div className="page-link-grid">
+            {portalCategories.filter((item) => item.slug !== category.slug).slice(0, 4).map((item) => (
+              <Link className="page-result-card" key={item.slug} href={`/category/${item.slug}`}>
+                <strong>{item.shortTitle}</strong>
+                <span>{item.description}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      </div>
+    </PublicPageLayout>
+  );
+}
