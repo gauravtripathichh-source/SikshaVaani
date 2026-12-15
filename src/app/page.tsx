@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, BookOpen, BriefcaseBusiness, GraduationCap, Landmark, Lightbulb, Monitor, Search, ShieldCheck, Sparkles, Wallet, Bell } from "lucide-react";
 import { portalCategories } from "../lib/categories";
+import { getPublishedContent, getPublishedResources } from "../lib/content-registry";
 
 const categoryIcons = {
   "department-orders": Landmark,
@@ -14,6 +15,9 @@ const categoryIcons = {
 };
 
 export default function HomePage() {
+  const latestContent = getPublishedContent().slice(0, 4);
+  const latestResources = getPublishedResources().slice(0, 3);
+
   return (
     <>
       <div className="topline"><div className="container topline-inner"><span>मध्यप्रदेश के शिक्षकों के लिए सूचना एवं संसाधन मंच</span><span>सही जानकारी • सरल भाषा • मूल स्रोत के साथ</span></div></div>
@@ -46,13 +50,13 @@ export default function HomePage() {
         <section className="section updates" id="updates"><div className="container">
           <div className="section-head"><div><div className="section-kicker">ताज़ा जानकारी</div><h2 className="section-title">नवीनतम अपडेट</h2><p className="section-desc">पुष्ट सरकारी सूचना और रिपोर्टेड खबरें अलग-अलग दिखाई जाएँगी।</p></div><Link className="text-link" href="/updates">अपडेट पृष्ठ देखें →</Link></div>
           <div className="columns">
-            <article className="panel"><div className="panel-head"><h3>आधिकारिक अपडेट</h3><span className="status-pill">स्रोत से पुष्ट</span></div><div className="empty-state"><strong>पहली सत्यापित सूचना शीघ्र</strong><p>यहाँ विभागीय आदेश, परिपत्र और आधिकारिक घोषणाएँ मूल स्रोत के लिंक के साथ प्रकाशित होंगी।</p></div></article>
+            <article className="panel"><div className="panel-head"><h3>आधिकारिक अपडेट</h3><span className="status-pill">स्रोत से पुष्ट</span></div>{latestContent.length ? <div className="home-update-list">{latestContent.map((record) => <Link className="home-update-item" href={`/content/${record.slug}/`} key={record.id}><span className="home-update-meta">{record.issuer} • {record.issueDate ?? "दिनांक उपलब्ध नहीं"}</span><strong>{record.title}</strong><span>{record.summary}</span><span className="text-link">पूरी जानकारी पढ़ें →</span></Link>)}</div> : <div className="empty-state"><strong>पहली सत्यापित सूचना शीघ्र</strong><p>यहाँ विभागीय आदेश, परिपत्र और आधिकारिक घोषणाएँ मूल स्रोत के लिंक के साथ प्रकाशित होंगी।</p></div>}</article>
             <article className="panel"><div className="panel-head"><h3>रिपोर्ट्स और सूत्रों के अनुसार</h3><span className="status-pill reported">रिपोर्टेड</span></div><div className="empty-state"><strong>विश्वसनीय रिपोर्ट की प्रतीक्षा</strong><p>यहाँ पहचाने जा सकने वाले समाचार स्रोतों की रिपोर्ट स्पष्ट attribution और पुष्टि की स्थिति के साथ दी जाएगी।</p></div><div style={{padding:"0 20px 18px"}}><Link className="text-link" href="/reports">रिपोर्ट्स और स्रोत देखें →</Link></div></article>
           </div>
           <div className="trust-strip"><div className="trust-item"><strong>मूल स्रोत का संदर्भ</strong><span>पाठक मूल आदेश या रिपोर्ट तक पहुँच सकेंगे।</span></div><div className="trust-item"><strong>सत्यापन की स्पष्ट स्थिति</strong><span>पुष्ट और रिपोर्टेड जानकारी में साफ अंतर।</span></div><div className="trust-item"><strong>सरल हिंदी में समझ</strong><span>तथ्य, अर्थ और जरूरी अगला कदम।</span></div></div>
         </div></section>
 
-        <section className="section" id="resources"><div className="container"><div className="section-head"><div><div className="section-kicker">सीखने और पढ़ाने के लिए</div><h2 className="section-title">शैक्षणिक संसाधन</h2><p className="section-desc">नोट्स, अध्ययन सामग्री और शिक्षण उपयोगी दस्तावेज़ों के लिए समर्पित स्थान।</p></div><Link className="text-link" href="/resources">संसाधन पुस्तकालय →</Link></div><div className="panel"><div className="empty-state"><strong>संसाधन पुस्तकालय तैयार किया जा रहा है</strong><p>सत्यापित और उपयोगी सामग्री व्यवस्थित रूप से उपलब्ध कराई जाएगी।</p></div></div></div></section>
+        <section className="section" id="resources"><div className="container"><div className="section-head"><div><div className="section-kicker">सीखने और पढ़ाने के लिए</div><h2 className="section-title">शैक्षणिक संसाधन</h2><p className="section-desc">नोट्स, अध्ययन सामग्री और शिक्षण उपयोगी दस्तावेज़ों के लिए समर्पित स्थान।</p></div><Link className="text-link" href="/resources">संसाधन पुस्तकालय →</Link></div><div className="panel">{latestResources.length ? <div className="home-update-list">{latestResources.map((resource) => <Link className="home-update-item" href={`/resource/${resource.slug}/`} key={resource.id}><span className="home-update-meta">{[resource.classLevel, resource.subject, resource.resourceType].filter(Boolean).join(" • ")}</span><strong>{resource.title}</strong><span>{resource.description}</span><span className="text-link">संसाधन का विवरण देखें →</span></Link>)}</div> : <div className="empty-state"><strong>संसाधन पुस्तकालय तैयार किया जा रहा है</strong><p>सत्यापित और उपयोगी सामग्री व्यवस्थित रूप से उपलब्ध कराई जाएगी।</p></div>}</div></div></section>
 
         <section className="section updates" id="about"><div className="container"><div className="section-head"><div><div className="section-kicker">हमारी प्रतिबद्धता</div><h2 className="section-title">शिक्षकों के समय और भरोसे का सम्मान</h2><p className="section-desc">ShikshaVaani का उद्देश्य सूचनाओं को केवल दोहराना नहीं, बल्कि उन्हें समझने योग्य और उपयोगी बनाना है।</p></div><Link className="text-link" href="/about">हमारे बारे में →</Link></div></div></section>
       </main>
