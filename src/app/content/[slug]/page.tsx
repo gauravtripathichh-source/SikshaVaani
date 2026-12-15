@@ -56,8 +56,13 @@ function urgencyLabel(status: string): string | undefined {
   return undefined;
 }
 
+const EMPTY_CONTENT_ROUTE = "__no-published-content__";
+
 export function generateStaticParams() {
-  return getPublishedContent().map(({ slug }) => ({ slug }));
+  const records = getPublishedContent();
+  return records.length
+    ? records.map(({ slug }) => ({ slug }))
+    : [{ slug: EMPTY_CONTENT_ROUTE }];
 }
 
 export async function generateMetadata({
@@ -80,6 +85,7 @@ export default async function ContentDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  if (slug === EMPTY_CONTENT_ROUTE) notFound();
   const record = getPublishedContentBySlug(slug);
   if (!record) notFound();
 
