@@ -50,6 +50,8 @@ The CMS does not auto-publish AI drafts, search results, or unverified material.
 
 A resource can be published as a source link even when download/reproduction rights are unknown or restricted. A download URL is exposed only when the rights status is an allowed category **and** rights evidence plus the download URL are both present. Do not upload or redistribute third-party files without permission.
 
+Editing a published content item or resource creates a new version. The last approved public version stays visible while the new version is drafted and reviewed; only the separate publisher action switches the public snapshot to the new version. Draft and review versions are never included in the public snapshot.
+
 ## Source registry
 
 The initial source registry contains 10 authorities and 11 endpoints. Endpoint status is not equivalent to authority identity verification. The initial statuses are conservative (pending/unverified); automated monitoring is disabled for every source. No login-gated portal is to be automated.
