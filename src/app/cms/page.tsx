@@ -550,7 +550,7 @@ export default function CmsPage() {
         changeReason: resourceChangeReason,
       };
       if (selectedResourceId) {
-        await cmsApi(\`resources/\${selectedResourceId}/update\`, { method: "POST", body });
+        await cmsApi(`resources/${selectedResourceId}/update`, { method: "POST", body });
         setNotice("संसाधन ड्राफ्ट संशोधित कर सुरक्षित हो गया।");
       } else {
         await cmsApi("resources", { method: "POST", body });
