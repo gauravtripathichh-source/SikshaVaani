@@ -1,10 +1,9 @@
 /**
  * Public read-model for ShikshaVaani's Content & Resource Portal.
  *
- * This is a static adapter for the current Workers Static Assets release.
- * The arrays intentionally remain empty until a human-reviewed, source-verified
- * record is approved for public publication. A future CMS/repository adapter can
- * provide the same contracts without changing public components.
+ * Static adapter for the current Workers Static Assets release.
+ * Arrays remain empty until a human-reviewed, source-verified record is approved.
+ * The same contracts can later be backed by the editorial repository/database.
  */
 
 export type SourceVerificationStatus = "verified" | "pending" | "unverified";
@@ -43,6 +42,12 @@ export type VerifiedSource = {
   lastCheckedAt?: string;
 };
 
+export type ContentRevision = {
+  versionLabel: string;
+  publishedAt: string;
+  changeSummary: string;
+};
+
 export type PublishedContentRecord = {
   id: string;
   slug: string;
@@ -61,6 +66,7 @@ export type PublishedContentRecord = {
   publishedAt: string;
   lastVerifiedAt: string;
   versionLabel: string;
+  versionHistory?: readonly ContentRevision[];
   source: VerifiedSource;
   applicability: {
     status: ApplicabilityStatus;
@@ -76,6 +82,8 @@ export type PublishedContentRecord = {
   };
   originalDocumentUrl: string;
   relatedContentIds: readonly string[];
+  /** Published records that formally replace this record. */
+  supersededByContentIds?: readonly string[];
   editorialStatus: EditorialStatus;
   visibility: VisibilityStatus;
 };
@@ -98,6 +106,9 @@ export type PublishedResourceRecord = {
   rightsStatus: ResourceRightsStatus;
   rightsEvidenceUrl?: string;
   downloadUrl?: string;
+  fileFormat?: string;
+  fileSizeLabel?: string;
+  edition?: string;
   versionLabel: string;
   updatedAt: string;
   tags: readonly string[];
@@ -146,6 +157,12 @@ export function getPublishedContentByCategory(categorySlug: string): PublishedCo
 
 export function getPublishedContentBySlug(slug: string): PublishedContentRecord | undefined {
   return getPublishedContent().find((record) => record.slug === slug);
+}
+
+export function getPublishedContentByIds(ids: readonly string[]): PublishedContentRecord[] {
+  if (ids.length === 0) return [];
+  const idSet = new Set(ids);
+  return getPublishedContent().filter((record) => idSet.has(record.id));
 }
 
 export function searchPublishedContent(query: string): PublishedContentRecord[] {
