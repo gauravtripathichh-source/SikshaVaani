@@ -46,7 +46,7 @@ export function SearchContent() {
               <div className="page-link-grid">
                 {contentMatches.map((record) => (
                   <article className="page-result-card" key={record.id}>
-                    <strong>{record.title}</strong>
+                    <Link className="detail-card-title" href={`/content/${record.slug}/`}>{record.title}</Link>
                     <span>{record.issuer}{record.documentNumber ? ` • ${record.documentNumber}` : ""}</span>
                     <span>{record.summary}</span>
                     <span>जारी: {record.issueDate ?? "उपलब्ध नहीं"} • वैधता: {record.validity}</span>
@@ -67,7 +67,7 @@ export function SearchContent() {
               <div className="page-link-grid">
                 {resourceMatches.map((resource) => (
                   <article className="page-result-card" key={resource.id}>
-                    <strong>{resource.title}</strong>
+                    <Link className="detail-card-title" href={`/resource/${resource.slug}/`}>{resource.title}</Link>
                     <span>{[resource.classLevel, resource.subject, resource.resourceType, resource.language].filter(Boolean).join(" • ")}</span>
                     <span>{resource.description}</span>
                     <span>उपयोग अधिकार: {rightsLabel(resource.rightsStatus)}</span>
