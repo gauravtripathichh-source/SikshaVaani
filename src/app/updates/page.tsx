@@ -27,10 +27,11 @@ export default function UpdatesPage() {
             <div className="page-link-grid">
               {records.map((record) => (
                 <article className="page-result-card" key={record.id}>
-                  <strong>{record.title}</strong>
+                  <Link className="detail-card-title" href={`/content/${record.slug}/`}>{record.title}</Link>
                   <span>{record.issuer}{record.documentNumber ? ` • ${record.documentNumber}` : ""}</span>
                   <span>{record.summary}</span>
                   <span>जारी: {record.issueDate ?? "उपलब्ध नहीं"} • लागू स्थिति: {record.applicability.status.replaceAll("_", " ")}</span>
+                  <Link className="text-link" href={`/content/${record.slug}/`}>पूरी व्याख्या पढ़ें →</Link>
                   <div className="page-inline-links">
                     <a className="text-link" href={record.originalDocumentUrl} target="_blank" rel="noopener noreferrer">मूल दस्तावेज़ देखें</a>
                     <Link className="text-link" href={`/category/${record.categorySlug}/`}>श्रेणी देखें</Link>
