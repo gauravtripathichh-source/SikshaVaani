@@ -1,10 +1,4 @@
-/**
- * Public read-model for ShikshaVaani's Content & Resource Portal.
- *
- * Static adapter for the current Workers Static Assets release.
- * Arrays remain empty until a human-reviewed, source-verified record is approved.
- * The same contracts can later be backed by the editorial repository/database.
- */
+import snapshot from "../generated/public-content.json";
 
 export type SourceVerificationStatus = "verified" | "pending" | "unverified";
 export type EditorialStatus =
@@ -36,7 +30,6 @@ export type VerifiedSource = {
   authorityName: string;
   sourceName: string;
   sourceUrl: string;
-  /** Evidence linking the publisher/source to the named authority. */
   authorityEvidenceUrl?: string;
   verificationStatus: SourceVerificationStatus;
   lastCheckedAt?: string;
@@ -82,7 +75,6 @@ export type PublishedContentRecord = {
   };
   originalDocumentUrl: string;
   relatedContentIds: readonly string[];
-  /** Published records that formally replace this record. */
   supersededByContentIds?: readonly string[];
   editorialStatus: EditorialStatus;
   visibility: VisibilityStatus;
@@ -116,12 +108,20 @@ export type PublishedResourceRecord = {
   visibility: VisibilityStatus;
 };
 
+type PublicSnapshot = {
+  content: PublishedContentRecord[];
+  resources: PublishedResourceRecord[];
+};
+
+const publicSnapshot = snapshot as PublicSnapshot;
+
 /**
- * Do not add draft, sample or invented records here.
- * A record becomes public only after human editorial approval and source checks.
+ * This file is generated during the production build from the read-only public
+ * snapshot RPC. It contains only published, source-verified and rights-cleared
+ * records. Drafts, internal review notes and role data never enter this model.
  */
-export const publishedContent: readonly PublishedContentRecord[] = [];
-export const publishedResources: readonly PublishedResourceRecord[] = [];
+export const publishedContent: readonly PublishedContentRecord[] = publicSnapshot.content;
+export const publishedResources: readonly PublishedResourceRecord[] = publicSnapshot.resources;
 
 function normalizeSearch(value: string): string {
   return value
@@ -145,9 +145,7 @@ function isPublicResource(record: PublishedResourceRecord): boolean {
 }
 
 export function getPublishedContent(): PublishedContentRecord[] {
-  return publishedContent
-    .filter(isPublicContent)
-    .slice()
+  return publishedContent.filter(isPublicContent).slice()
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 }
 
@@ -168,29 +166,18 @@ export function getPublishedContentByIds(ids: readonly string[]): PublishedConte
 export function searchPublishedContent(query: string): PublishedContentRecord[] {
   const normalizedQuery = normalizeSearch(query);
   if (!normalizedQuery) return [];
-
   const terms = normalizedQuery.split(" ").filter((term) => term.length > 1);
   return getPublishedContent().filter((record) => {
     const searchable = normalizeSearch([
-      record.title,
-      record.summary,
-      record.issuer,
-      record.documentNumber ?? "",
-      record.kind,
-      ...record.tags,
-      ...record.audience,
-      ...record.hindiExplanation.keyPoints
+      record.title, record.summary, record.issuer, record.documentNumber ?? "",
+      record.kind, ...record.tags, ...record.audience, ...record.hindiExplanation.keyPoints
     ].join(" "));
-
-    return searchable.includes(normalizedQuery)
-      || terms.some((term) => searchable.includes(term));
+    return searchable.includes(normalizedQuery) || terms.some((term) => searchable.includes(term));
   });
 }
 
 export function getPublishedResources(): PublishedResourceRecord[] {
-  return publishedResources
-    .filter(isPublicResource)
-    .slice()
+  return publishedResources.filter(isPublicResource).slice()
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
@@ -201,22 +188,13 @@ export function getPublishedResourceBySlug(slug: string): PublishedResourceRecor
 export function searchPublishedResources(query: string): PublishedResourceRecord[] {
   const normalizedQuery = normalizeSearch(query);
   if (!normalizedQuery) return [];
-
   const terms = normalizedQuery.split(" ").filter((term) => term.length > 1);
   return getPublishedResources().filter((record) => {
     const searchable = normalizeSearch([
-      record.title,
-      record.description,
-      record.classLevel ?? "",
-      record.subject ?? "",
-      record.resourceType,
-      record.language,
-      record.authorOrPublisher,
-      ...record.tags
+      record.title, record.description, record.classLevel ?? "", record.subject ?? "",
+      record.resourceType, record.language, record.authorOrPublisher, ...record.tags
     ].join(" "));
-
-    return searchable.includes(normalizedQuery)
-      || terms.some((term) => searchable.includes(term));
+    return searchable.includes(normalizedQuery) || terms.some((term) => searchable.includes(term));
   });
 }
 
@@ -224,5 +202,6 @@ export function searchPublishedResources(query: string): PublishedResourceRecord
 export function canDownloadResource(record: PublishedResourceRecord): boolean {
   return isPublicResource(record)
     && record.rightsStatus === "allowed"
+    && Boolean(record.rightsEvidenceUrl)
     && Boolean(record.downloadUrl);
 }
