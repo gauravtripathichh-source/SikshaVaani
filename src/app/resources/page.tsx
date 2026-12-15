@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicPageLayout } from "../../components/public-shell";
-import { canDownloadResource, getPublishedResources } from "../../lib/content-registry";
+import { getPublishedResources } from "../../lib/content-registry";
 
 export const metadata: Metadata = {
   title: "संसाधन पुस्तकालय",
@@ -34,15 +34,13 @@ export default function ResourcesPage() {
               <div className="page-link-grid">
                 {resources.map((resource) => (
                   <article className="page-result-card" key={resource.id}>
-                    <strong>{resource.title}</strong>
+                    <Link className="detail-card-title" href={`/resource/${resource.slug}/`}>{resource.title}</Link>
                     <span>{[resource.classLevel, resource.subject, resource.resourceType, resource.language].filter(Boolean).join(" • ")}</span>
                     <span>{resource.description}</span>
                     <span>लेखक / प्रकाशक: {resource.authorOrPublisher} • संस्करण: {resource.versionLabel}</span>
                     <span>उपयोग अधिकार: {rightsLabel(resource.rightsStatus)}</span>
                     <div className="page-inline-links">
-                      <a className="text-link" href={canDownloadResource(resource) ? resource.downloadUrl : resource.sourceUrl} target="_blank" rel="noopener noreferrer">
-                        {canDownloadResource(resource) ? "संसाधन खोलें / डाउनलोड करें" : "मूल स्रोत देखें"}
-                      </a>
+                      <Link className="text-link" href={`/resource/${resource.slug}/`}>संसाधन का विवरण देखें →</Link>
                     </div>
                   </article>
                 ))}
