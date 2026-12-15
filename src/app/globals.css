@@ -176,3 +176,13 @@ button, input { font: inherit; }
   .detail-source-actions { align-items:stretch; flex-direction:column; }
   .detail-primary-link,.detail-disabled-action { width:100%; text-align:center; }
 }
+
+
+/* Latest verified content cards on the homepage */
+.home-update-list { display:grid; grid-template-columns:1fr; }
+.home-update-item { display:flex; flex-direction:column; gap:5px; padding:16px 19px; border-bottom:1px solid #edf1f6; }
+.home-update-item:last-child { border-bottom:0; }
+.home-update-item:hover { background:#fafcff; }
+.home-update-item strong { color:var(--navy); font-size:15px; line-height:1.5; }
+.home-update-item > span:not(.home-update-meta) { color:var(--muted); font-size:13px; line-height:1.55; }
+.home-update-meta { color:#7b8799; font-size:11px; }
