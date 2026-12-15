@@ -201,6 +201,7 @@ export default function CmsPage() {
   const [draftDocumentId, setDraftDocumentId] = useState("");
   const [draftChangeReason, setDraftChangeReason] = useState("");
 
+  const [selectedResourceId, setSelectedResourceId] = useState("");
   const [resourceTitle, setResourceTitle] = useState("");
   const [resourceSlug, setResourceSlug] = useState("");
   const [resourceDescription, setResourceDescription] = useState("");
@@ -513,10 +514,32 @@ export default function CmsPage() {
     finally { setBusy(false); }
   }
 
+  function clearResourceForm() {
+    setSelectedResourceId(""); setResourceTitle(""); setResourceSlug(""); setResourceDescription("");
+    setResourceClass(""); setResourceSubject(""); setResourcePublisher(""); setResourceSourceId("");
+    setResourceSourceUrl(""); setResourceRights("unknown"); setResourceRightsEvidence("");
+    setResourceCanDownload(false); setResourceDownloadUrl(""); setResourceFileFormat("");
+    setResourceEdition(""); setResourceChangeReason("");
+  }
+
+  function editResource(item: ResourceRecord) {
+    setSelectedResourceId(item.id);
+    setResourceTitle(item.title ?? ""); setResourceSlug(item.slug);
+    setResourceDescription(item.description ?? ""); setResourceType(item.resource_type ?? "अध्ययन सामग्री");
+    setResourceClass(item.class_level ?? ""); setResourceSubject(item.subject ?? "");
+    setResourceLanguage(item.language ?? "हिंदी"); setResourcePublisher(item.author_or_publisher ?? "");
+    setResourceSourceId(item.source_id ?? ""); setResourceSourceUrl(item.source_url ?? "");
+    setResourceRights(item.rights_status ?? "unknown"); setResourceRightsEvidence(item.rights_evidence_url ?? "");
+    setResourceCanDownload(item.can_download === true); setResourceDownloadUrl(item.download_url ?? "");
+    setResourceFileFormat(item.file_format ?? ""); setResourceEdition(item.edition ?? "");
+    setResourceChangeReason("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   async function createResource(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
     try {
-      await cmsApi("resources", { method: "POST", body: {
+      const body = {
         slug: resourceSlug.trim(), title: resourceTitle.trim(), description: resourceDescription,
         sourceId: resourceSourceId, sourceUrl: resourceSourceUrl,
         classLevel: resourceClass || null, subject: resourceSubject || null,
@@ -525,12 +548,15 @@ export default function CmsPage() {
         canDownload: resourceCanDownload, downloadUrl: resourceDownloadUrl || null,
         fileFormat: resourceFileFormat || null, edition: resourceEdition || null,
         changeReason: resourceChangeReason,
-      }});
-      setResourceTitle(""); setResourceSlug(""); setResourceDescription("");
-      setResourceClass(""); setResourceSubject(""); setResourcePublisher("");
-      setResourceSourceUrl(""); setResourceRightsEvidence(""); setResourceCanDownload(false);
-      setResourceDownloadUrl(""); setResourceFileFormat(""); setResourceEdition(""); setResourceChangeReason("");
-      setNotice("संसाधन ड्राफ्ट सुरक्षित हो गया। यह अभी सार्वजनिक नहीं है।");
+      };
+      if (selectedResourceId) {
+        await cmsApi(\`resources/\${selectedResourceId}/update\`, { method: "POST", body });
+        setNotice("संसाधन ड्राफ्ट संशोधित कर सुरक्षित हो गया।");
+      } else {
+        await cmsApi("resources", { method: "POST", body });
+        setNotice("संसाधन ड्राफ्ट सुरक्षित हो गया। यह अभी सार्वजनिक नहीं है।");
+      }
+      clearResourceForm();
       await loadWorkspace(profile);
     } catch (caught) { setError(messageOf(caught)); }
     finally { setBusy(false); }
@@ -825,10 +851,10 @@ export default function CmsPage() {
           {tab === "resources" && (
             <div className="cms-stack">
               {can(profile, "resource.manage") && <section className="cms-card">
-                <h2>नया अध्ययन संसाधन</h2>
+                <h2>{selectedResourceId ? "संसाधन संपादित करें" : "नया अध्ययन संसाधन"}</h2>
                 <form onSubmit={createResource} className="cms-form cms-form-grid">
                   <label>शीर्षक<input value={resourceTitle} onChange={(e) => setResourceTitle(e.target.value)} required /></label>
-                  <label>URL slug<input value={resourceSlug} onChange={(e) => setResourceSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required /></label>
+                  <label>URL slug<input value={resourceSlug} onChange={(e) => setResourceSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required disabled={Boolean(selectedResourceId)} /></label>
                   <label className="cms-span-two">संक्षिप्त विवरण<textarea value={resourceDescription} onChange={(e) => setResourceDescription(e.target.value)} rows={2} /></label>
                   <label>कक्षा / स्तर<input value={resourceClass} onChange={(e) => setResourceClass(e.target.value)} /></label>
                   <label>विषय<input value={resourceSubject} onChange={(e) => setResourceSubject(e.target.value)} /></label>
@@ -844,7 +870,10 @@ export default function CmsPage() {
                   <label>फ़ाइल प्रारूप<input value={resourceFileFormat} onChange={(e) => setResourceFileFormat(e.target.value)} /></label>
                   <label>संस्करण / प्रकाशन<input value={resourceEdition} onChange={(e) => setResourceEdition(e.target.value)} /></label>
                   <label className="cms-span-two">इस बदलाव का कारण<input value={resourceChangeReason} onChange={(e) => setResourceChangeReason(e.target.value)} required /></label>
-                  <div className="cms-span-two"><button className="cms-button cms-button-primary" disabled={busy}>संसाधन ड्राफ्ट सुरक्षित करें</button></div>
+                  <div className="cms-span-two cms-form-actions">
+                    <button className="cms-button cms-button-primary" disabled={busy}>{selectedResourceId ? "संसाधन परिवर्तन सुरक्षित करें" : "संसाधन ड्राफ्ट सुरक्षित करें"}</button>
+                    {selectedResourceId && <button type="button" className="cms-button cms-button-secondary" onClick={clearResourceForm}>संपादन रद्द करें</button>}
+                  </div>
                 </form>
                 <p className="cms-hint">अधिकार स्थिति अज्ञात/प्रतिबंधित होने पर भी स्रोत लिंक रखा जा सकता है, लेकिन डाउनलोड तभी खुलेगा जब अनुमति का प्रमाण और फ़ाइल URL दोनों मौजूद हों।</p>
               </section>}
@@ -853,6 +882,7 @@ export default function CmsPage() {
                 {resources.length === 0 ? <p className="cms-empty">अभी कोई संसाधन दर्ज नहीं है।</p> : resources.map((item) => <div className="cms-record-row" key={item.id}>
                   <div><strong>{item.title ?? item.slug}</strong><span>{item.author_or_publisher ?? "प्रकाशक दर्ज नहीं"} · {item.source_name ?? "स्रोत नहीं"} · {statusLabel(item.status)}</span><small>अधिकार: {item.rights_status ?? "unknown"} · Download: {item.can_download ? "अनुमत" : "बंद"}</small></div>
                   <div className="cms-record-actions">
+                    {can(profile, "resource.manage") && ["draft", "changes_requested"].includes(item.status) && <button onClick={() => editResource(item)} disabled={busy}>संपादित करें</button>}
                     {can(profile, "resource.manage") && ["draft", "changes_requested"].includes(item.status) && <button onClick={() => void runResourceAction(item.id, "submit")} disabled={busy}>समीक्षा भेजें</button>}
                     {can(profile, "content.publish") && item.status === "approved" && <button className="cms-button-primary" onClick={() => void runResourceAction(item.id, "publish")} disabled={busy}>प्रकाशित करें</button>}
                   </div>
