@@ -15,7 +15,7 @@ export type CmsSession = {
 };
 
 const SESSION_KEY = "shikshavaani.cms.session.v1";
-const API_BASE = SUPABASE_URL.replace(/\\/$/, "");
+const API_BASE = SUPABASE_URL.replace(/\/$/, "");
 
 export class CmsApiError extends Error {
   status: number;
