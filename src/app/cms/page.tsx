@@ -46,6 +46,12 @@ type DocumentRecord = {
 type ContentRecord = {
   id: string; slug: string; title?: string; summary?: string; content_kind: string;
   status: string; issuer_name?: string; issue_date?: string; updated_at: string;
+  current_version_id: string; created_by?: string; body?: Record<string, unknown>;
+  summary?: string; document_number?: string; effective_from?: string; deadline?: string;
+  last_verified_at?: string; applicability_status?: string; applicability_summary?: string;
+  validity_status?: string; urgency?: string;
+  hindi_explanation?: { summary?: string; keyPoints?: string[]; requiredActions?: string[]; cautions?: string[] };
+  source_ids?: string[]; document_ids?: string[];
 };
 type ReviewTask = {
   task_id: string; content_id: string; content_version_id: string; review_kind: string;
@@ -123,6 +129,10 @@ export default function CmsPage() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [tab, setTab] = useState("dashboard");
+  const [selectedContentId, setSelectedContentId] = useState("");
+  const [identityAuthorityId, setIdentityAuthorityId] = useState("");
+  const [identityEvidence, setIdentityEvidence] = useState("");
+  const [identityStatus, setIdentityStatus] = useState("verified");
 
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [contentItems, setContentItems] = useState<ContentRecord[]>([]);
@@ -300,6 +310,59 @@ export default function CmsPage() {
     setBusy(false);
   }
 
+  function clearDraftForm() {
+    setSelectedContentId("");
+    setDraftTitle(""); setDraftSlug(""); setDraftSummary(""); setDraftIssuer(""); setDraftNumber("");
+    setDraftIssueDate(""); setDraftEffectiveDate(""); setDraftDeadline(""); setDraftVerifiedAt("");
+    setDraftApplicability("applicable"); setDraftApplicabilityText(""); setDraftValidity("current");
+    setDraftUrgency("normal"); setDraftHindiSummary(""); setDraftKeyPoints(""); setDraftActions("");
+    setDraftCautions(""); setDraftChangeReason(""); setDraftSourceId(""); setDraftDocumentId("");
+  }
+
+  function editDraft(item: ContentRecord) {
+    setSelectedContentId(item.id);
+    setDraftTitle(item.title ?? "");
+    setDraftSlug(item.slug);
+    setDraftKind(item.content_kind);
+    setDraftCategory(item.primary_category_key ?? "department-orders");
+    setDraftSummary(item.summary ?? "");
+    setDraftIssuer(item.issuer_name ?? "");
+    setDraftNumber(item.document_number ?? "");
+    setDraftIssueDate(item.issue_date ?? "");
+    setDraftEffectiveDate(item.effective_from ?? "");
+    setDraftDeadline(item.deadline ?? "");
+    setDraftVerifiedAt(item.last_verified_at?.slice(0, 10) ?? "");
+    setDraftApplicability(item.applicability_status ?? "unknown");
+    setDraftApplicabilityText(item.applicability_summary ?? "");
+    setDraftValidity(item.validity_status ?? "unknown");
+    setDraftUrgency(item.urgency ?? "normal");
+    setDraftHindiSummary(item.hindi_explanation?.summary ?? "");
+    setDraftKeyPoints((item.hindi_explanation?.keyPoints ?? []).join("\n"));
+    setDraftActions((item.hindi_explanation?.requiredActions ?? []).join("\n"));
+    setDraftCautions((item.hindi_explanation?.cautions ?? []).join("\n"));
+    setDraftSourceId(item.source_ids?.[0] ?? "");
+    setDraftDocumentId(item.document_ids?.[0] ?? "");
+    setDraftChangeReason("");
+    setTab("content");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function updateAuthorityIdentity(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!identityAuthorityId) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await cmsApi(\`authorities/\${identityAuthorityId}/identity\`, { method: "POST", body: {
+        identityStatus, evidenceUrl: identityEvidence,
+        notes: "Authority identity checked manually by CMS source manager.",
+      }});
+      setIdentityAuthorityId(""); setIdentityEvidence("");
+      setNotice("प्राधिकरण की पहचान स्थिति अपडेट हो गई।");
+      await loadWorkspace(profile);
+    } catch (caught) { setError(messageOf(caught)); }
+    finally { setBusy(false); }
+  }
+
   async function createSource(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
     try {
@@ -371,12 +434,18 @@ export default function CmsPage() {
   async function createDraft(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
     try {
-      const created = await cmsApi<{ id: string; version_id: string }>("content", { method: "POST", body: {
-        slug: draftSlug.trim(), contentKind: draftKind, categoryKey: draftCategory,
-        title: draftTitle.trim(), summary: draftSummary, body: {},
-        changeReason: draftChangeReason,
-      }});
-      await cmsApi(\`content/\${created.id}/update\`, { method: "POST", body: {
+      let contentId = selectedContentId;
+      let versionId = contentItems.find((item) => item.id === selectedContentId)?.current_version_id;
+      if (!selectedContentId) {
+        const created = await cmsApi<{ id: string; version_id: string }>("content", { method: "POST", body: {
+          slug: draftSlug.trim(), contentKind: draftKind, categoryKey: draftCategory,
+          title: draftTitle.trim(), summary: draftSummary, body: {},
+          changeReason: draftChangeReason,
+        }});
+        contentId = created.id;
+        versionId = created.version_id;
+      }
+      await cmsApi(\`content/\${contentId}/update\`, { method: "POST", body: {
         title: draftTitle.trim(), summary: draftSummary, body: {},
         issuerName: draftIssuer, documentNumber: draftNumber || null,
         issueDate: draftIssueDate || null, effectiveFrom: draftEffectiveDate || null,
@@ -391,17 +460,15 @@ export default function CmsPage() {
         },
         changeReason: draftChangeReason,
       }});
-      if (draftSourceId) await cmsApi(\`content/\${created.id}/sources\`, { method: "POST", body: {
-        contentVersionId: created.version_id, sourceId: draftSourceId, primary: true,
+      if (!versionId) throw new Error("सामग्री संस्करण नहीं मिला। पृष्ठ रीफ़्रेश करें।");
+      if (draftSourceId) await cmsApi(\`content/\${contentId}/sources\`, { method: "POST", body: {
+        contentVersionId: versionId, sourceId: draftSourceId, primary: true,
       }});
-      if (draftDocumentId) await cmsApi(\`content/\${created.id}/documents\`, { method: "POST", body: {
-        contentVersionId: created.version_id, documentId: draftDocumentId, primary: true,
+      if (draftDocumentId) await cmsApi(\`content/\${contentId}/documents\`, { method: "POST", body: {
+        contentVersionId: versionId, documentId: draftDocumentId, primary: true,
       }});
-      setNotice("ड्राफ्ट सुरक्षित हो गया। यह अभी सार्वजनिक नहीं है; आगे समीक्षा और प्रकाशन आवश्यक है।");
-      setDraftTitle(""); setDraftSlug(""); setDraftSummary(""); setDraftIssuer(""); setDraftNumber("");
-      setDraftIssueDate(""); setDraftEffectiveDate(""); setDraftDeadline(""); setDraftVerifiedAt("");
-      setDraftApplicabilityText(""); setDraftHindiSummary(""); setDraftKeyPoints(""); setDraftActions(""); setDraftCautions("");
-      setDraftChangeReason(""); setDraftSourceId(""); setDraftDocumentId("");
+      setNotice(selectedContentId ? "ड्राफ्ट संशोधित कर सुरक्षित हो गया।" : "ड्राफ्ट सुरक्षित हो गया। यह अभी सार्वजनिक नहीं है; आगे समीक्षा और प्रकाशन आवश्यक है।");
+      clearDraftForm();
       await loadWorkspace(profile);
       setTab("content");
     } catch (caught) { setError(messageOf(caught)); }
@@ -548,7 +615,7 @@ export default function CmsPage() {
             <div className="cms-stack">
               {can(profile, "content.create") && (
                 <section className="cms-card">
-                  <div className="cms-card-heading"><div><h2>नया सामग्री ड्राफ्ट</h2><p>ड्राफ्ट पहले निजी रहेगा। समीक्षा और प्रकाशन अलग चरण हैं।</p></div></div>
+                  <div className="cms-card-heading"><div><h2>{selectedContentId ? "ड्राफ्ट संपादित करें" : "नया सामग्री ड्राफ्ट"}</h2><p>ड्राफ्ट पहले निजी रहेगा। समीक्षा और प्रकाशन अलग चरण हैं।</p></div></div>
                   <form onSubmit={createDraft} className="cms-form cms-form-grid">
                     <label>शीर्षक<input value={draftTitle} onChange={(e) => setDraftTitle(e.target.value)} required /></label>
                     <label>URL slug<input value={draftSlug} onChange={(e) => setDraftSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))} required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" /></label>
@@ -572,7 +639,10 @@ export default function CmsPage() {
                     <label>सत्यापित आधिकारिक स्रोत<select value={draftSourceId} onChange={(e) => setDraftSourceId(e.target.value)}><option value="">बाद में जोड़ें</option>{sources.filter((s) => s.verification_status === "verified" && s.endpoint_status === "usable_public_listing" && s.source_class === "primary_official").map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
                     <label>सत्यापित मूल दस्तावेज़<select value={draftDocumentId} onChange={(e) => setDraftDocumentId(e.target.value)}><option value="">बाद में जोड़ें</option>{documents.filter((d) => d.verification_status === "verified").map((d) => <option key={d.id} value={d.id}>{d.title}</option>)}</select></label>
                     <label className="cms-span-two">इस बदलाव का कारण<input value={draftChangeReason} onChange={(e) => setDraftChangeReason(e.target.value)} required /></label>
-                    <div className="cms-span-two"><button className="cms-button cms-button-primary" disabled={busy}>ड्राफ्ट सुरक्षित करें</button></div>
+                    <div className="cms-span-two cms-form-actions">
+                      <button className="cms-button cms-button-primary" disabled={busy}>{selectedContentId ? "परिवर्तन सुरक्षित करें" : "ड्राफ्ट सुरक्षित करें"}</button>
+                      {selectedContentId && <button type="button" className="cms-button cms-button-secondary" onClick={clearDraftForm}>संपादन रद्द करें</button>}
+                    </div>
                   </form>
                 </section>
               )}
@@ -582,6 +652,9 @@ export default function CmsPage() {
                   <div className="cms-record-row" key={item.id}>
                     <div><strong>{item.title ?? item.slug}</strong><span>{item.issuer_name ?? "जारीकर्ता दर्ज नहीं"} · {item.issue_date ?? "दिनांक नहीं"} · {statusLabel(item.status)}</span><small>{item.slug}</small></div>
                     <div className="cms-record-actions">
+                      {(item.status === "draft" || item.status === "changes_requested") &&
+                        (can(profile, "content.edit_any") || (can(profile, "content.edit_own") && item.created_by === profile.user_id)) &&
+                        <button onClick={() => editDraft(item)} disabled={busy}>संपादित करें</button>}
                       {can(profile, "content.submit") && ["draft", "changes_requested"].includes(item.status) && <button onClick={() => void runContentAction(item.id, "submit")} disabled={busy}>समीक्षा भेजें</button>}
                       {can(profile, "content.publish") && item.status === "approved" && <button className="cms-button-primary" onClick={() => void runContentAction(item.id, "publish")} disabled={busy}>प्रकाशित करें</button>}
                     </div>
@@ -605,6 +678,16 @@ export default function CmsPage() {
                   <label>संबंधित श्रेणी<select value={sourceCategory} onChange={(e) => setSourceCategory(e.target.value)}>{categories.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
                   <div className="cms-span-two"><button className="cms-button cms-button-primary" disabled={busy}>स्रोत जोड़ें</button></div>
                 </form>
+              </section>}
+              {can(profile, "source.manage") && <section className="cms-card">
+                <h2>प्राधिकरण पहचान सत्यापन</h2>
+                <form onSubmit={updateAuthorityIdentity} className="cms-form cms-form-grid">
+                  <label>विभाग / प्राधिकरण<select value={identityAuthorityId} onChange={(e) => setIdentityAuthorityId(e.target.value)} required><option value="">चुनें</option>{authorities.map((a) => <option key={a.id} value={a.id}>{a.name} · {statusLabel(a.authority_identity_status)}</option>)}</select></label>
+                  <label>पहचान स्थिति<select value={identityStatus} onChange={(e) => setIdentityStatus(e.target.value)}><option value="verified">पहचान सत्यापित</option><option value="needs_reverification">पुनः जाँच आवश्यक</option></select></label>
+                  <label className="cms-span-two">आधिकारिक पहचान का प्रमाण URL<input type="url" value={identityEvidence} onChange={(e) => setIdentityEvidence(e.target.value)} required /></label>
+                  <div className="cms-span-two"><button className="cms-button cms-button-secondary" disabled={busy}>प्राधिकरण स्थिति सुरक्षित करें</button></div>
+                </form>
+                <p className="cms-hint">प्राधिकरण पहचान का प्रमाण और किसी विशेष सूची की live verification अलग-अलग जाँच हैं।</p>
               </section>}
               {can(profile, "source.manage") && <section className="cms-card">
                 <h2>स्रोत सत्यापन</h2>
