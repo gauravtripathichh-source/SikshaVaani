@@ -56,6 +56,14 @@ Editing a published content item or resource creates a new version. The last app
 
 The initial source registry contains 10 authorities and 11 endpoints. Endpoint status is not equivalent to authority identity verification. The initial statuses are conservative (pending/unverified); automated monitoring is disabled for every source. No login-gated portal is to be automated.
 
+## Public correction intake
+
+- The public `/corrections/` form posts to a separate `correction-intake` Edge Function; it does not call the CMS admin API.
+- The function validates the URL, report type and description, stores the report as pending, and applies a five-submission-per-hour limit keyed by a SHA-256 network fingerprint. Raw IP addresses are not written to the rate-limit table.
+- Contact information is optional. A report never changes or publishes a record automatically.
+- CAPTCHA/Turnstile has **not** been configured yet. Add and verify that control before public launch; also add the approved production origin to the correction-intake and CMS API CORS allowlists when the production domain is selected.
+- The public correction function is intentionally unauthenticated; it must remain separate from the JWT-protected CMS API and must never expose a secret/service-role key to the browser.
+
 ## Build-time public content
 
 The static-site build runs `node scripts/sync-public-content.mjs`. It calls the read-only public snapshot RPC and writes `src/generated/public-content.json`. Only published public records passing source verification are included. Resource records can be listed without a download; the download action remains rights-gated.
