@@ -352,7 +352,7 @@ export default function CmsPage() {
     if (!identityAuthorityId) return;
     setBusy(true); setError(""); setNotice("");
     try {
-      await cmsApi(\`authorities/\${identityAuthorityId}/identity\`, { method: "POST", body: {
+      await cmsApi(`authorities/${identityAuthorityId}/identity`, { method: "POST", body: {
         identityStatus, evidenceUrl: identityEvidence,
         notes: "Authority identity checked manually by CMS source manager.",
       }});
@@ -385,7 +385,7 @@ export default function CmsPage() {
     event.preventDefault(); if (!verifySourceId) return;
     setBusy(true); setError(""); setNotice("");
     try {
-      await cmsApi(\`sources/\${verifySourceId}/verify\`, { method: "POST", body: {
+      await cmsApi(`sources/${verifySourceId}/verify`, { method: "POST", body: {
         verificationStatus: "verified", evidenceUrl: verifyEvidence,
         liveListingVerified,
         notes: "Manually checked by an authorized CMS source manager.",
@@ -416,7 +416,7 @@ export default function CmsPage() {
     event.preventDefault(); if (!verifyDocumentId) return;
     setBusy(true); setError(""); setNotice("");
     try {
-      await cmsApi(\`documents/\${verifyDocumentId}/verify\`, { method: "POST", body: {
+      await cmsApi(`documents/${verifyDocumentId}/verify`, { method: "POST", body: {
         verificationStatus: "verified", evidenceUrl: documentEvidence,
         notes: "Original document and issue details manually compared against the primary official source.",
       }});
@@ -445,7 +445,7 @@ export default function CmsPage() {
         contentId = created.id;
         versionId = created.version_id;
       }
-      await cmsApi(\`content/\${contentId}/update\`, { method: "POST", body: {
+      await cmsApi(`content/${contentId}/update`, { method: "POST", body: {
         title: draftTitle.trim(), summary: draftSummary, body: {},
         issuerName: draftIssuer, documentNumber: draftNumber || null,
         issueDate: draftIssueDate || null, effectiveFrom: draftEffectiveDate || null,
@@ -461,10 +461,10 @@ export default function CmsPage() {
         changeReason: draftChangeReason,
       }});
       if (!versionId) throw new Error("सामग्री संस्करण नहीं मिला। पृष्ठ रीफ़्रेश करें।");
-      if (draftSourceId) await cmsApi(\`content/\${contentId}/sources\`, { method: "POST", body: {
+      if (draftSourceId) await cmsApi(`content/${contentId}/sources`, { method: "POST", body: {
         contentVersionId: versionId, sourceId: draftSourceId, primary: true,
       }});
-      if (draftDocumentId) await cmsApi(\`content/\${contentId}/documents\`, { method: "POST", body: {
+      if (draftDocumentId) await cmsApi(`content/${contentId}/documents`, { method: "POST", body: {
         contentVersionId: versionId, documentId: draftDocumentId, primary: true,
       }});
       setNotice(selectedContentId ? "ड्राफ्ट संशोधित कर सुरक्षित हो गया।" : "ड्राफ्ट सुरक्षित हो गया। यह अभी सार्वजनिक नहीं है; आगे समीक्षा और प्रकाशन आवश्यक है।");
@@ -478,7 +478,7 @@ export default function CmsPage() {
   async function runContentAction(id: string, action: "submit" | "publish") {
     setBusy(true); setError(""); setNotice("");
     try {
-      await cmsApi(\`content/\${id}/\${action}\`, { method: "POST", body: {} });
+      await cmsApi(`content/${id}/${action}`, { method: "POST", body: {} });
       setNotice(action === "submit" ? "समीक्षा के लिए भेज दिया गया।" : "सामग्री सार्वजनिक कर दी गई।");
       await loadWorkspace(profile);
     } catch (caught) { setError(messageOf(caught)); }
@@ -488,7 +488,7 @@ export default function CmsPage() {
   async function decideReview(taskId: string, decision: string) {
     setBusy(true); setError(""); setNotice("");
     try {
-      await cmsApi(\`reviews/\${taskId}/decision\`, { method: "POST", body: { decision } });
+      await cmsApi(`reviews/${taskId}/decision`, { method: "POST", body: { decision } });
       setNotice("समीक्षा निर्णय दर्ज हो गया।");
       await loadWorkspace(profile);
     } catch (caught) { setError(messageOf(caught)); }
@@ -498,7 +498,7 @@ export default function CmsPage() {
   async function assignRole(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
     try {
-      await cmsApi(\`users/\${targetUserId}/roles\`, { method: "POST", body: { roleKey: targetRole } });
+      await cmsApi(`users/${targetUserId}/roles`, { method: "POST", body: { roleKey: targetRole } });
       setTargetUserId(""); setNotice("भूमिका सौंप दी गई।");
       await loadWorkspace(profile);
     } catch (caught) { setError(messageOf(caught)); }
@@ -508,7 +508,7 @@ export default function CmsPage() {
   async function revokeRole(assignmentId: string) {
     setBusy(true); setError(""); setNotice("");
     try {
-      await cmsApi(\`roles/\${assignmentId}/revoke\`, { method: "POST", body: { note: "Revoked by CMS administrator." } });
+      await cmsApi(`roles/${assignmentId}/revoke`, { method: "POST", body: { note: "Revoked by CMS administrator." } });
       setNotice("भूमिका वापस ले ली गई।"); await loadWorkspace(profile);
     } catch (caught) { setError(messageOf(caught)); }
     finally { setBusy(false); }
