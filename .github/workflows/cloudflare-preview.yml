@@ -39,7 +39,7 @@ jobs:
       - name: Build static site
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://tdvegfpruehjstvxchbk.supabase.co
-          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_Pcz1teKnJOeV3YwqX2pU9VYf1a8N9cH1Gx5t9fQ
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_Pcz1teKnJObptIGxMJpj2Q_LU22DAgP
         run: npm run build
 
       - name: Verify static export
