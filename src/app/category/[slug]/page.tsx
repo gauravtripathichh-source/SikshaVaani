@@ -54,7 +54,7 @@ export default async function CategoryPage({
             <div className="page-link-grid">
               {records.map((record) => (
                 <article className="page-result-card" key={record.id}>
-                  <strong>{record.title}</strong>
+                  <Link className="detail-card-title" href={`/content/${record.slug}/`}>{record.title}</Link>
                   <span>{record.issuer}{record.documentNumber ? ` • ${record.documentNumber}` : ""}</span>
                   <span>{record.summary}</span>
                   <span>जारी: {record.issueDate ?? "उपलब्ध नहीं"} • अंतिम सत्यापन: {record.lastVerifiedAt}</span>
