@@ -2725,3 +2725,460 @@ $function$;
 
 revoke all on function public.cms_api_decide_review(uuid,uuid,text,text) from public,anon,authenticated;
 grant execute on function public.cms_api_decide_review(uuid,uuid,text,text) to service_role;
+
+
+-- Version-aware amendment functions and hardened release checks (2026-12-15)
+
+CREATE OR REPLACE FUNCTION cms_private.build_public_snapshot()
+ RETURNS jsonb
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+ select jsonb_build_object(
+  'content',coalesce((
+   select jsonb_agg(jsonb_build_object(
+    'id',ci.id,'slug',ci.slug,'kind',ci.content_kind,'title',cv.title,'summary',cv.summary,
+    'categorySlug',ci.primary_category_key,'tags',to_jsonb(cv.tags),'audience',to_jsonb(cv.audience),
+    'issuer',cv.issuer_name,'documentNumber',cv.document_number,'issueDate',cv.issue_date,
+    'effectiveFrom',cv.effective_from,'effectiveUntil',cv.effective_until,'deadline',cv.deadline,
+    'publishedAt',cv.published_at,'lastVerifiedAt',cv.last_verified_at,'versionLabel','v'||cv.version_number::text,
+    'source',jsonb_build_object('authorityName',a.name,'sourceName',rs.name,'sourceUrl',rs.source_url,
+     'authorityEvidenceUrl',rs.authority_evidence_url,'verificationStatus','verified','lastCheckedAt',rs.last_checked_at),
+    'applicability',jsonb_build_object('status',cv.applicability_status,'explanation',cv.applicability_summary),
+    'validity',cv.validity_status,'urgency',cv.urgency,
+    'hindiExplanation',jsonb_build_object('summary',cv.hindi_explanation->>'summary',
+     'keyPoints',coalesce(cv.hindi_explanation->'keyPoints','[]'::jsonb),
+     'requiredActions',coalesce(cv.hindi_explanation->'requiredActions','[]'::jsonb),
+     'cautions',coalesce(cv.hindi_explanation->'cautions','[]'::jsonb)),
+    'originalDocumentUrl',d.original_url,'relatedContentIds','[]'::jsonb,'supersededByContentIds','[]'::jsonb,
+    'editorialStatus','published','visibility','public'
+   ) order by cv.published_at desc)
+   from cms.content_items ci join cms.content_versions cv on cv.id=ci.current_published_version_id
+   join cms.content_version_sources cvs on cvs.content_version_id=cv.id and cvs.primary_source=true
+   join cms.registered_sources rs on rs.id=cvs.source_id join cms.authorities a on a.id=rs.authority_id
+   left join cms.content_version_documents cvd on cvd.content_version_id=cv.id and cvd.primary_document=true
+   left join cms.documents d on d.id=cvd.document_id
+   where ci.visibility='public' and cv.status='published'
+    and rs.active and rs.verification_status='verified' and rs.source_class='primary_official'
+    and rs.authority_identity_status='verified' and rs.endpoint_status='usable_public_listing'
+  ),'[]'::jsonb),
+  'resources',coalesce((
+   select jsonb_agg(jsonb_build_object(
+    'id',r.id,'slug',r.slug,'title',rv.title,'description',rv.description,
+    'categorySlug','learning-resources','classLevel',rv.class_level,'subject',rv.subject,
+    'resourceType',rv.resource_type,'language',rv.language,'authorOrPublisher',rv.author_or_publisher,
+    'sourceUrl',rv.source_url,'sourceVerificationStatus','verified',
+    'rightsStatus',case
+      when rv.rights_status in ('verified_permission','public_domain','permitted_official_publication')
+       and rv.rights_evidence_url is not null then 'allowed'
+      when rv.rights_status='restricted' then 'restricted'
+      else 'unknown' end,
+    'rightsEvidenceUrl',case when rv.rights_status in ('verified_permission','public_domain','permitted_official_publication')
+      and rv.rights_evidence_url is not null then rv.rights_evidence_url else null end,
+    'downloadUrl',case when rv.can_download and rv.rights_status in ('verified_permission','public_domain','permitted_official_publication')
+      and rv.rights_evidence_url is not null and rv.download_url is not null then rv.download_url else null end,
+    'fileFormat',rv.file_format,
+    'fileSizeLabel',case when rv.file_size_bytes is not null then pg_catalog.to_char(rv.file_size_bytes/1024.0,'FM999999990.0')||' KB' else null end,
+    'edition',rv.edition,'versionLabel','v'||rv.version_number::text,'updatedAt',rv.created_at,
+    'tags','[]'::jsonb,'editorialStatus','published','visibility','public'
+   ) order by rv.created_at desc)
+   from cms.resources r join cms.resource_versions rv on rv.id=r.current_published_version_id
+   join cms.registered_sources rs on rs.id=rv.source_id
+   where rv.source_verification_status='verified'
+    and rs.active and rs.verification_status='verified' and rs.authority_identity_status='verified'
+    and rs.source_class<>'discovery_only'
+  ),'[]'::jsonb)
+ );
+$function$
+;
+
+revoke all on function cms_private.build_public_snapshot() from public, anon, authenticated;
+grant execute on function cms_private.build_public_snapshot() to service_role;
+CREATE OR REPLACE FUNCTION cms_private.enforce_verified_primary_evidence()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+declare
+  v_version cms.content_versions;
+begin
+ if new.status in ('in_review','approved','published') then
+  if new.current_version_id is null then
+   raise exception 'A current content version is required before review or publication' using errcode='22023';
+  end if;
+
+  select * into v_version
+  from cms.content_versions cv
+  where cv.id=new.current_version_id and cv.content_id=new.id;
+
+  if not found then
+   raise exception 'Current content version is missing or belongs to another content item' using errcode='22023';
+  end if;
+
+  if nullif(pg_catalog.btrim(coalesce(v_version.issuer_name,'')),'') is null
+     or v_version.last_verified_at is null
+     or nullif(pg_catalog.btrim(coalesce(v_version.applicability_summary,'')),'') is null
+     or nullif(pg_catalog.btrim(coalesce(v_version.hindi_explanation->>'summary','')),'') is null
+     or coalesce(jsonb_array_length(v_version.hindi_explanation->'keyPoints'),0)=0 then
+   raise exception 'Issuer, last verification date, applicability explanation, Hindi summary and at least one key point are required' using errcode='22023';
+  end if;
+
+  if not exists (
+   select 1
+   from cms.content_version_sources cvs
+   join cms.registered_sources rs on rs.id=cvs.source_id
+   where cvs.content_version_id=v_version.id
+     and cvs.primary_source=true
+     and rs.active=true
+     and rs.verification_status='verified'
+     and rs.source_class='primary_official'
+     and rs.authority_identity_status='verified'
+     and rs.endpoint_status='usable_public_listing'
+  ) then
+   raise exception 'A verified primary official public source is required before review or publication' using errcode='22023';
+  end if;
+
+  if new.content_kind in ('order','circular','notice') and not exists (
+   select 1
+   from cms.content_version_documents cvd
+   join cms.documents d on d.id=cvd.document_id
+   join cms.registered_sources rs on rs.id=d.source_id
+   where cvd.content_version_id=v_version.id
+     and cvd.primary_document=true
+     and d.verification_status='verified'
+     and d.verified_at is not null
+     and rs.active=true
+     and rs.verification_status='verified'
+     and rs.source_class='primary_official'
+     and rs.authority_identity_status='verified'
+     and rs.endpoint_status='usable_public_listing'
+  ) then
+   raise exception 'A verified primary official document linked to the verified source is required' using errcode='22023';
+  end if;
+ end if;
+ return new;
+end;
+$function$
+;
+
+revoke all on function cms_private.enforce_verified_primary_evidence() from public, anon, authenticated;
+CREATE OR REPLACE FUNCTION public.cms_api_decide_resource_review(p_actor_id uuid, p_task_id uuid, p_decision text, p_note text DEFAULT NULL::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+declare
+ v_task cms.resource_review_tasks; v_resource_id uuid; v_author_id uuid;
+ v_review_count integer; v_distinct_reviewers integer; v_next_status cms.content_status;
+begin
+ if p_decision not in ('approved','changes_requested','rejected') then
+  raise exception 'Invalid review decision' using errcode='22023';
+ end if;
+ select * into v_task from cms.resource_review_tasks where id=p_task_id for update;
+ if not found then raise exception 'Resource review task not found' using errcode='P0002'; end if;
+ if v_task.status<>'pending' then raise exception 'This review task is no longer pending' using errcode='22023'; end if;
+ if v_task.assigned_to is not null and v_task.assigned_to<>p_actor_id then
+  raise exception 'This review task is assigned to another reviewer' using errcode='42501';
+ end if;
+ select r.id,rv.created_by into v_resource_id,v_author_id
+ from cms.resource_versions rv join cms.resources r on r.id=rv.resource_id
+ where rv.id=v_task.resource_version_id;
+ if v_author_id is not distinct from p_actor_id then
+  raise exception 'A resource author cannot review their own work' using errcode='42501';
+ end if;
+ if v_task.review_kind='editorial' then perform cms_private.require_permission(p_actor_id,'review.editorial');
+ else perform cms_private.require_permission(p_actor_id,'review.subject'); end if;
+ if exists(select 1 from cms.resource_review_tasks other
+  where other.resource_version_id=v_task.resource_version_id and other.status='approved'
+   and other.review_kind<>v_task.review_kind and other.resolved_by=p_actor_id) then
+  raise exception 'Editorial and subject approval must come from different people' using errcode='42501';
+ end if;
+
+ update cms.resource_review_tasks set status=p_decision::cms.review_status,
+  resolved_by=p_actor_id,resolution_note=p_note,resolved_at=pg_catalog.now()
+ where id=p_task_id;
+ if p_decision='changes_requested' then
+  v_next_status:='changes_requested';
+  update cms.resource_review_tasks set status='cancelled',resolved_at=pg_catalog.now(),resolved_by=p_actor_id
+   where resource_version_id=v_task.resource_version_id and id<>p_task_id and status='pending';
+ elsif p_decision='rejected' then
+  v_next_status:='archived';
+  update cms.resource_review_tasks set status='cancelled',resolved_at=pg_catalog.now(),resolved_by=p_actor_id
+   where resource_version_id=v_task.resource_version_id and id<>p_task_id and status='pending';
+ else
+  select count(distinct review_kind)::integer,count(distinct resolved_by)::integer
+   into v_review_count,v_distinct_reviewers
+  from cms.resource_review_tasks where resource_version_id=v_task.resource_version_id
+   and review_kind in ('editorial','subject') and status='approved';
+  if v_review_count=2 and v_distinct_reviewers=2 then v_next_status:='approved';
+  else v_next_status:='in_review'; end if;
+ end if;
+ update cms.resources set status=v_next_status where id=v_resource_id;
+ insert into cms.resource_workflow_events(resource_id,resource_version_id,event_key,from_status,to_status,actor_id,note)
+ values(v_resource_id,v_task.resource_version_id,'resource.review.'||p_decision,null,v_next_status,p_actor_id,p_note);
+ insert into cms.audit_events(actor_id,action_key,entity_type,entity_id,after_state)
+ values(p_actor_id,'resource.review.'||p_decision,'resource_review_task',p_task_id,
+  jsonb_build_object('resource_id',v_resource_id,'review_kind',v_task.review_kind));
+ return jsonb_build_object('task_id',p_task_id,'status',p_decision,'resource_status',v_next_status);
+end;
+$function$
+;
+
+revoke all on function public.cms_api_decide_resource_review(p_actor_id uuid, p_task_id uuid, p_decision text, p_note text) from public, anon, authenticated;
+grant execute on function public.cms_api_decide_resource_review(p_actor_id uuid, p_task_id uuid, p_decision text, p_note text) to service_role;
+CREATE OR REPLACE FUNCTION public.cms_api_publish_resource(p_actor_id uuid, p_resource_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+declare
+ v_resource cms.resources; v_version cms.resource_versions; v_author uuid;
+ v_editor uuid; v_subject uuid; v_review_count integer; v_distinct_reviewers integer;
+ v_source cms.registered_sources;
+begin
+ perform cms_private.require_permission(p_actor_id,'content.publish');
+ select * into v_resource from cms.resources where id=p_resource_id for update;
+ if not found then raise exception 'Resource not found' using errcode='P0002'; end if;
+ if v_resource.status<>'approved' then raise exception 'Only fully reviewed resources can be published' using errcode='22023'; end if;
+ select * into v_version from cms.resource_versions
+ where id=v_resource.current_version_id and resource_id=v_resource.id for update;
+ if not found then raise exception 'Current resource version not found' using errcode='P0002'; end if;
+ v_author:=v_version.created_by;
+ select count(distinct review_kind)::integer,count(distinct resolved_by)::integer,
+  (array_agg(resolved_by) filter(where review_kind='editorial'))[1],
+  (array_agg(resolved_by) filter(where review_kind='subject'))[1]
+ into v_review_count,v_distinct_reviewers,v_editor,v_subject
+ from cms.resource_review_tasks where resource_version_id=v_version.id
+  and review_kind in ('editorial','subject') and status='approved';
+ if v_review_count<>2 or v_distinct_reviewers<>2 or v_editor is null or v_subject is null
+    or v_editor=v_subject or p_actor_id in (v_editor,v_subject)
+    or p_actor_id is not distinct from v_author then
+  raise exception 'Publication requires independent author, editorial, subject and publisher actors' using errcode='42501';
+ end if;
+ select * into v_source from cms.registered_sources where id=v_version.source_id and active
+  and verification_status='verified' and authority_identity_status='verified';
+ if not found or v_source.source_class='discovery_only' then
+  raise exception 'A verified registered source is required for publication' using errcode='22023';
+ end if;
+ if v_version.can_download and (
+  v_version.rights_status not in ('verified_permission','public_domain','permitted_official_publication')
+  or v_version.rights_evidence_url is null or v_version.download_url is null
+ ) then
+  raise exception 'Download rights evidence is incomplete' using errcode='22023';
+ end if;
+ update cms.resource_versions set source_verification_status='verified' where id=v_version.id;
+ update cms.resources set status='published',current_published_version_id=v_version.id,
+  updated_at=pg_catalog.now(),updated_by=p_actor_id where id=v_resource.id;
+ insert into cms.resource_workflow_events(resource_id,resource_version_id,event_key,from_status,to_status,actor_id)
+ values(v_resource.id,v_version.id,'resource.published','approved','published',p_actor_id);
+ insert into cms.audit_events(actor_id,action_key,entity_type,entity_id,after_state)
+ values(p_actor_id,'resource.published','resource',v_resource.id,
+  jsonb_build_object('version_id',v_version.id,'published_at',pg_catalog.now()));
+ return jsonb_build_object('id',v_resource.id,'slug',v_resource.slug,'status','published');
+end;
+$function$
+;
+
+revoke all on function public.cms_api_publish_resource(p_actor_id uuid, p_resource_id uuid) from public, anon, authenticated;
+grant execute on function public.cms_api_publish_resource(p_actor_id uuid, p_resource_id uuid) to service_role;
+CREATE OR REPLACE FUNCTION public.cms_api_save_draft(p_actor_id uuid, p_content_id uuid, p_title text, p_summary text, p_body jsonb, p_issuer_name text, p_document_number text, p_issue_date date, p_effective_from date, p_deadline date, p_last_verified_at date, p_applicability_status text, p_applicability_summary text, p_validity_status text, p_urgency text, p_hindi_explanation jsonb, p_change_reason text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+declare
+ v_item cms.content_items;
+ v_current cms.content_versions;
+ v_version cms.content_versions;
+ v_new_version_id uuid;
+ v_next_number integer;
+ v_new_version boolean := false;
+begin
+ if not cms_private.has_permission(p_actor_id,'content.edit_any')
+    and not cms_private.has_permission(p_actor_id,'content.edit_own') then
+  raise exception 'CMS permission denied' using errcode='42501';
+ end if;
+
+ if nullif(pg_catalog.btrim(p_title),'') is null
+    or nullif(pg_catalog.btrim(p_change_reason),'') is null
+    or p_body is null or jsonb_typeof(p_body)<>'object'
+    or p_hindi_explanation is null or jsonb_typeof(p_hindi_explanation)<>'object' then
+  raise exception 'Invalid content draft fields' using errcode='22023';
+ end if;
+
+ select * into v_item from cms.content_items where id=p_content_id for update;
+ if not found then raise exception 'Content not found' using errcode='P0002'; end if;
+ if v_item.created_by is distinct from p_actor_id
+    and not cms_private.has_permission(p_actor_id,'content.edit_any') then
+  raise exception 'Only the author or an editor may edit this content' using errcode='42501';
+ end if;
+ if v_item.status='in_review' or v_item.status in ('superseded','archived') then
+  raise exception 'Content cannot be edited while in review or after archival' using errcode='22023';
+ end if;
+
+ select * into v_current from cms.content_versions
+ where id=v_item.current_version_id and content_id=v_item.id for update;
+ if not found then raise exception 'Current content version not found' using errcode='P0002'; end if;
+
+ if v_item.status='draft' and v_current.status='draft' then
+  update cms.content_versions set
+   title=pg_catalog.btrim(p_title),summary=coalesce(p_summary,''),
+   body=p_body,issuer_name=p_issuer_name,document_number=p_document_number,
+   issue_date=p_issue_date,effective_from=p_effective_from,deadline=p_deadline,
+   last_verified_at=p_last_verified_at,
+   applicability_status=p_applicability_status::cms.applicability_status,
+   applicability_summary=coalesce(p_applicability_summary,''),
+   validity_status=p_validity_status::cms.validity_status,
+   urgency=coalesce(p_urgency,'normal'),
+   hindi_explanation=p_hindi_explanation,
+   change_reason=pg_catalog.btrim(p_change_reason)
+  where id=v_current.id returning * into v_version;
+  v_new_version_id:=v_version.id;
+ else
+  select coalesce(max(version_number),0)+1 into v_next_number
+  from cms.content_versions where content_id=v_item.id;
+
+  insert into cms.content_versions(
+   content_id,version_number,status,title,summary,body,tags,audience,issuer_name,
+   document_number,issue_date,effective_from,deadline,last_verified_at,
+   applicability_status,applicability_summary,applicability_conditions,
+   validity_status,urgency,change_reason,change_summary,hindi_explanation,created_by
+  ) values (
+   v_item.id,v_next_number,'draft',pg_catalog.btrim(p_title),coalesce(p_summary,''),
+   p_body,v_current.tags,v_current.audience,p_issuer_name,p_document_number,
+   p_issue_date,p_effective_from,p_deadline,p_last_verified_at,
+   p_applicability_status::cms.applicability_status,coalesce(p_applicability_summary,''),
+   v_current.applicability_conditions,p_validity_status::cms.validity_status,
+   coalesce(p_urgency,'normal'),pg_catalog.btrim(p_change_reason),
+   'नया संशोधन संस्करण बनाया गया।',p_hindi_explanation,p_actor_id
+  ) returning * into v_version;
+  v_new_version_id:=v_version.id;
+  v_new_version:=true;
+
+  insert into cms.content_version_sources(content_version_id,source_id,evidence_note,primary_source)
+  select v_new_version_id,source_id,evidence_note,primary_source
+  from cms.content_version_sources where content_version_id=v_current.id
+  on conflict do nothing;
+
+  insert into cms.content_version_documents(content_version_id,document_id,primary_document)
+  select v_new_version_id,document_id,primary_document
+  from cms.content_version_documents where content_version_id=v_current.id
+  on conflict do nothing;
+ end if;
+
+ update cms.content_items
+ set current_version_id=v_new_version_id,status='draft',updated_by=p_actor_id
+ where id=v_item.id;
+
+ insert into cms.workflow_events(content_item_id,content_version_id,event_key,from_status,to_status,actor_id,note,metadata)
+ values(v_item.id,v_new_version_id,
+  case when v_new_version then 'content.revision_created' else 'content.draft_updated' end,
+  v_item.status,'draft',p_actor_id,p_change_reason,
+  jsonb_build_object('new_version',v_new_version,'previous_version_id',v_current.id));
+
+ insert into cms.audit_events(actor_id,action_key,entity_type,entity_id,after_state)
+ values(p_actor_id,case when v_new_version then 'content.revision_created' else 'content.draft_updated' end,
+  'content_item',v_item.id,jsonb_build_object('version_id',v_new_version_id,'version_number',v_version.version_number));
+
+ return jsonb_build_object('id',v_item.id,'version_id',v_new_version_id,
+  'version_number',v_version.version_number,'new_version',v_new_version,'status','draft');
+end;
+$function$
+;
+
+revoke all on function public.cms_api_save_draft(p_actor_id uuid, p_content_id uuid, p_title text, p_summary text, p_body jsonb, p_issuer_name text, p_document_number text, p_issue_date date, p_effective_from date, p_deadline date, p_last_verified_at date, p_applicability_status text, p_applicability_summary text, p_validity_status text, p_urgency text, p_hindi_explanation jsonb, p_change_reason text) from public, anon, authenticated;
+grant execute on function public.cms_api_save_draft(p_actor_id uuid, p_content_id uuid, p_title text, p_summary text, p_body jsonb, p_issuer_name text, p_document_number text, p_issue_date date, p_effective_from date, p_deadline date, p_last_verified_at date, p_applicability_status text, p_applicability_summary text, p_validity_status text, p_urgency text, p_hindi_explanation jsonb, p_change_reason text) to service_role;
+CREATE OR REPLACE FUNCTION public.cms_api_save_resource_draft(p_actor_id uuid, p_resource_id uuid, p_title text, p_description text, p_source_id uuid, p_source_url text, p_class_level text, p_subject text, p_resource_type text, p_language text, p_author_or_publisher text, p_rights_status text, p_rights_evidence_url text, p_can_download boolean, p_download_url text, p_file_format text, p_file_size_bytes bigint, p_edition text, p_change_reason text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+declare
+ v_resource cms.resources;
+ v_current cms.resource_versions;
+ v_version cms.resource_versions;
+ v_source cms.registered_sources;
+ v_next_number integer;
+ v_new_version boolean := false;
+begin
+ perform cms_private.require_permission(p_actor_id,'resource.manage');
+ select * into v_resource from cms.resources where id=p_resource_id for update;
+ if not found then raise exception 'Resource not found' using errcode='P0002'; end if;
+ if v_resource.status='in_review' or v_resource.status in ('superseded','archived') then
+  raise exception 'Resource cannot be edited while in review or after archival' using errcode='22023';
+ end if;
+ select * into v_current from cms.resource_versions
+ where id=v_resource.current_version_id and resource_id=v_resource.id for update;
+ if not found then raise exception 'Current resource version not found' using errcode='P0002'; end if;
+ select * into v_source from cms.registered_sources where id=p_source_id and active=true;
+ if not found then raise exception 'An active registered source is required' using errcode='22023'; end if;
+
+ if p_source_url !~* '^https?://' or nullif(pg_catalog.btrim(p_title),'') is null
+    or nullif(pg_catalog.btrim(p_resource_type),'') is null
+    or nullif(pg_catalog.btrim(p_language),'') is null
+    or nullif(pg_catalog.btrim(p_author_or_publisher),'') is null
+    or nullif(pg_catalog.btrim(p_change_reason),'') is null then
+  raise exception 'Invalid resource details' using errcode='22023';
+ end if;
+ if p_rights_status not in ('verified_permission','public_domain','permitted_official_publication','restricted','unknown') then
+  raise exception 'Invalid resource rights status' using errcode='22023';
+ end if;
+ if coalesce(p_can_download,false) and (
+    p_rights_status not in ('verified_permission','public_domain','permitted_official_publication')
+    or p_rights_evidence_url is null or p_rights_evidence_url !~* '^https?://'
+    or p_download_url is null or p_download_url !~* '^https?://'
+ ) then
+  raise exception 'Download requires explicit rights evidence and an HTTPS download URL' using errcode='22023';
+ end if;
+
+ if v_resource.status='draft'
+    and v_resource.current_published_version_id is null
+    and not exists(select 1 from cms.resource_review_tasks rt where rt.resource_version_id=v_current.id) then
+  update cms.resource_versions set
+   title=pg_catalog.btrim(p_title),description=coalesce(p_description,''),
+   source_id=p_source_id,source_url=p_source_url,source_verification_status=v_source.verification_status,
+   class_level=p_class_level,subject=p_subject,resource_type=pg_catalog.btrim(p_resource_type),
+   language=pg_catalog.btrim(p_language),author_or_publisher=pg_catalog.btrim(p_author_or_publisher),
+   rights_status=p_rights_status::cms.resource_rights_status,rights_evidence_url=p_rights_evidence_url,
+   can_download=coalesce(p_can_download,false),download_url=p_download_url,
+   file_format=p_file_format,file_size_bytes=p_file_size_bytes,edition=p_edition,
+   change_reason=pg_catalog.btrim(p_change_reason)
+  where id=v_current.id returning * into v_version;
+ else
+  select coalesce(max(version_number),0)+1 into v_next_number
+  from cms.resource_versions where resource_id=v_resource.id;
+  insert into cms.resource_versions(
+   resource_id,version_number,title,description,class_level,subject,resource_type,language,
+   author_or_publisher,source_url,source_id,source_verification_status,rights_status,
+   rights_evidence_url,can_download,download_url,file_format,file_size_bytes,edition,
+   change_reason,created_by
+  ) values (
+   v_resource.id,v_next_number,pg_catalog.btrim(p_title),coalesce(p_description,''),
+   p_class_level,p_subject,pg_catalog.btrim(p_resource_type),pg_catalog.btrim(p_language),
+   pg_catalog.btrim(p_author_or_publisher),p_source_url,p_source_id,v_source.verification_status,
+   p_rights_status::cms.resource_rights_status,p_rights_evidence_url,
+   coalesce(p_can_download,false),p_download_url,p_file_format,p_file_size_bytes,p_edition,
+   pg_catalog.btrim(p_change_reason),p_actor_id
+  ) returning * into v_version;
+  v_new_version:=true;
+ end if;
+
+ update cms.resources set current_version_id=v_version.id,status='draft',updated_by=p_actor_id
+ where id=v_resource.id;
+ insert into cms.resource_workflow_events(resource_id,resource_version_id,event_key,from_status,to_status,actor_id,note,metadata)
+ values(v_resource.id,v_version.id,
+  case when v_new_version then 'resource.revision_created' else 'resource.draft_updated' end,
+  v_resource.status,'draft',p_actor_id,p_change_reason,
+  jsonb_build_object('new_version',v_new_version,'previous_version_id',v_current.id));
+ insert into cms.audit_events(actor_id,action_key,entity_type,entity_id,after_state)
+ values(p_actor_id,case when v_new_version then 'resource.revision_created' else 'resource.draft_updated' end,
+  'resource',v_resource.id,jsonb_build_object('version_id',v_version.id,'version_number',v_version.version_number));
+ return jsonb_build_object('id',v_resource.id,'version_id',v_version.id,
+  'version_number',v_version.version_number,'new_version',v_new_version,'status','draft');
+end;
+$function$
+;
+
+revoke all on function public.cms_api_save_resource_draft(p_actor_id uuid, p_resource_id uuid, p_title text, p_description text, p_source_id uuid, p_source_url text, p_class_level text, p_subject text, p_resource_type text, p_language text, p_author_or_publisher text, p_rights_status text, p_rights_evidence_url text, p_can_download boolean, p_download_url text, p_file_format text, p_file_size_bytes bigint, p_edition text, p_change_reason text) from public, anon, authenticated;
+grant execute on function public.cms_api_save_resource_draft(p_actor_id uuid, p_resource_id uuid, p_title text, p_description text, p_source_id uuid, p_source_url text, p_class_level text, p_subject text, p_resource_type text, p_language text, p_author_or_publisher text, p_rights_status text, p_rights_evidence_url text, p_can_download boolean, p_download_url text, p_file_format text, p_file_size_bytes bigint, p_edition text, p_change_reason text) to service_role;
