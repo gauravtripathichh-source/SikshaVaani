@@ -222,7 +222,6 @@ export default function CmsPage() {
   const [targetUserId, setTargetUserId] = useState("");
   const [targetRole, setTargetRole] = useState("contributor");
 
-  const permissions = profile?.permissions ?? [];
   const tabs = useMemo(() => {
     const list = [{ key: "dashboard", label: "डैशबोर्ड", allowed: can(profile, "cms.read") }];
     if (can(profile, "cms.read")) list.push({ key: "content", label: "सामग्री", allowed: true });
@@ -298,7 +297,7 @@ export default function CmsPage() {
       setProfile(null);
       setPendingAccess(false);
     }
-  }, [session?.access_token, loadIdentity]);
+  }, [session, loadIdentity]);
 
   useEffect(() => {
     if (tabs.length && !tabs.some((item) => item.key === tab)) setTab(tabs[0].key);
