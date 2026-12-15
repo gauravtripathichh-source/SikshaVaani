@@ -43,6 +43,20 @@ type DocumentRecord = {
   original_url: string; issue_date?: string; verification_status: string;
   source_name?: string; source_verification_status?: string;
 };
+type ResourceRecord = {
+  id: string; slug: string; status: string; current_version_id: string;
+  title?: string; description?: string; source_id?: string; source_url?: string;
+  source_name?: string; resource_type?: string; class_level?: string; subject?: string;
+  language?: string; author_or_publisher?: string; rights_status?: string;
+  rights_evidence_url?: string; can_download?: boolean; download_url?: string;
+  file_format?: string; registered_source_status?: string;
+};
+type ResourceReviewTask = {
+  task_id: string; resource_id: string; resource_version_id: string;
+  review_kind: string; slug: string; title: string; description: string;
+  resource_type: string; subject?: string; source_name?: string; rights_status: string;
+  can_download: boolean;
+};
 type ContentRecord = {
   id: string; slug: string; title?: string; summary?: string; content_kind: string;
   status: string; primary_category_key?: string; issuer_name?: string; issue_date?: string; updated_at: string;
@@ -139,6 +153,8 @@ export default function CmsPage() {
   const [sources, setSources] = useState<Source[]>([]);
   const [authorities, setAuthorities] = useState<Authority[]>([]);
   const [documents, setDocuments] = useState<DocumentRecord[]>([]);
+  const [resources, setResources] = useState<ResourceRecord[]>([]);
+  const [resourceReviews, setResourceReviews] = useState<ResourceReviewTask[]>([]);
   const [reviews, setReviews] = useState<ReviewTask[]>([]);
   const [users, setUsers] = useState<CmsUser[]>([]);
 
@@ -185,6 +201,24 @@ export default function CmsPage() {
   const [draftDocumentId, setDraftDocumentId] = useState("");
   const [draftChangeReason, setDraftChangeReason] = useState("");
 
+  const [resourceTitle, setResourceTitle] = useState("");
+  const [resourceSlug, setResourceSlug] = useState("");
+  const [resourceDescription, setResourceDescription] = useState("");
+  const [resourceType, setResourceType] = useState("अध्ययन सामग्री");
+  const [resourceClass, setResourceClass] = useState("");
+  const [resourceSubject, setResourceSubject] = useState("");
+  const [resourceLanguage, setResourceLanguage] = useState("हिंदी");
+  const [resourcePublisher, setResourcePublisher] = useState("");
+  const [resourceSourceId, setResourceSourceId] = useState("");
+  const [resourceSourceUrl, setResourceSourceUrl] = useState("");
+  const [resourceRights, setResourceRights] = useState("unknown");
+  const [resourceRightsEvidence, setResourceRightsEvidence] = useState("");
+  const [resourceCanDownload, setResourceCanDownload] = useState(false);
+  const [resourceDownloadUrl, setResourceDownloadUrl] = useState("");
+  const [resourceFileFormat, setResourceFileFormat] = useState("");
+  const [resourceEdition, setResourceEdition] = useState("");
+  const [resourceChangeReason, setResourceChangeReason] = useState("");
+
   const [targetUserId, setTargetUserId] = useState("");
   const [targetRole, setTargetRole] = useState("contributor");
 
@@ -194,6 +228,7 @@ export default function CmsPage() {
     if (can(profile, "cms.read")) list.push({ key: "content", label: "सामग्री", allowed: true });
     if (can(profile, "source.read")) list.push({ key: "sources", label: "स्रोत रजिस्ट्री", allowed: true });
     if (can(profile, "document.read")) list.push({ key: "documents", label: "दस्तावेज़", allowed: true });
+    if (can(profile, "resource.read")) list.push({ key: "resources", label: "संसाधन", allowed: true });
     if (can(profile, "review.editorial") || can(profile, "review.subject") || can(profile, "content.publish"))
       list.push({ key: "reviews", label: "समीक्षा", allowed: true });
     if (can(profile, "users.manage")) list.push({ key: "users", label: "उपयोगकर्ता एवं भूमिकाएँ", allowed: true });
@@ -207,6 +242,8 @@ export default function CmsPage() {
       cmsApi<{ items: Source[] }>("sources"),
       cmsApi<{ items: Authority[] }>("authorities"),
       cmsApi<{ items: DocumentRecord[] }>("documents"),
+      cmsApi<{ items: ResourceRecord[] }>("resources"),
+      cmsApi<{ items: ResourceReviewTask[] }>("resource-reviews"),
       cmsApi<{ items: ReviewTask[] }>("reviews"),
     ]);
     if (results[0].status === "fulfilled") setDashboard(results[0].value);
@@ -214,7 +251,9 @@ export default function CmsPage() {
     if (results[2].status === "fulfilled") setSources(results[2].value.items ?? []);
     if (results[3].status === "fulfilled") setAuthorities(results[3].value.items ?? []);
     if (results[4].status === "fulfilled") setDocuments(results[4].value.items ?? []);
-    if (results[5].status === "fulfilled") setReviews(results[5].value.items ?? []);
+    if (results[5].status === "fulfilled") setResources(results[5].value.items ?? []);
+    if (results[6].status === "fulfilled") setResourceReviews(results[6].value.items ?? []);
+    if (results[7].status === "fulfilled") setReviews(results[7].value.items ?? []);
 
     if (can(currentProfile, "users.manage")) {
       const userResult = await cmsApi<{ items: CmsUser[] }>("users").catch(() => ({ items: [] }));
@@ -471,6 +510,49 @@ export default function CmsPage() {
       clearDraftForm();
       await loadWorkspace(profile);
       setTab("content");
+    } catch (caught) { setError(messageOf(caught)); }
+    finally { setBusy(false); }
+  }
+
+  async function createResource(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setBusy(true); setError(""); setNotice("");
+    try {
+      await cmsApi("resources", { method: "POST", body: {
+        slug: resourceSlug.trim(), title: resourceTitle.trim(), description: resourceDescription,
+        sourceId: resourceSourceId, sourceUrl: resourceSourceUrl,
+        classLevel: resourceClass || null, subject: resourceSubject || null,
+        resourceType, language: resourceLanguage, authorOrPublisher: resourcePublisher,
+        rightsStatus: resourceRights, rightsEvidenceUrl: resourceRightsEvidence || null,
+        canDownload: resourceCanDownload, downloadUrl: resourceDownloadUrl || null,
+        fileFormat: resourceFileFormat || null, edition: resourceEdition || null,
+        changeReason: resourceChangeReason,
+      }});
+      setResourceTitle(""); setResourceSlug(""); setResourceDescription("");
+      setResourceClass(""); setResourceSubject(""); setResourcePublisher("");
+      setResourceSourceUrl(""); setResourceRightsEvidence(""); setResourceCanDownload(false);
+      setResourceDownloadUrl(""); setResourceFileFormat(""); setResourceEdition(""); setResourceChangeReason("");
+      setNotice("संसाधन ड्राफ्ट सुरक्षित हो गया। यह अभी सार्वजनिक नहीं है।");
+      await loadWorkspace(profile);
+    } catch (caught) { setError(messageOf(caught)); }
+    finally { setBusy(false); }
+  }
+
+  async function runResourceAction(id: string, action: "submit" | "publish") {
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await cmsApi(\`resources/\${id}/\${action}\`, { method: "POST", body: {} });
+      setNotice(action === "submit" ? "संसाधन समीक्षा के लिए भेज दिया गया।" : "संसाधन प्रकाशित हो गया।");
+      await loadWorkspace(profile);
+    } catch (caught) { setError(messageOf(caught)); }
+    finally { setBusy(false); }
+  }
+
+  async function decideResourceReview(taskId: string, decision: string) {
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await cmsApi(\`resource-reviews/\${taskId}/decision\`, { method: "POST", body: { decision } });
+      setNotice("संसाधन समीक्षा निर्णय दर्ज हो गया।");
+      await loadWorkspace(profile);
     } catch (caught) { setError(messageOf(caught)); }
     finally { setBusy(false); }
   }
@@ -741,6 +823,45 @@ export default function CmsPage() {
             </div>
           )}
 
+          {tab === "resources" && (
+            <div className="cms-stack">
+              {can(profile, "resource.manage") && <section className="cms-card">
+                <h2>नया अध्ययन संसाधन</h2>
+                <form onSubmit={createResource} className="cms-form cms-form-grid">
+                  <label>शीर्षक<input value={resourceTitle} onChange={(e) => setResourceTitle(e.target.value)} required /></label>
+                  <label>URL slug<input value={resourceSlug} onChange={(e) => setResourceSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required /></label>
+                  <label className="cms-span-two">संक्षिप्त विवरण<textarea value={resourceDescription} onChange={(e) => setResourceDescription(e.target.value)} rows={2} /></label>
+                  <label>कक्षा / स्तर<input value={resourceClass} onChange={(e) => setResourceClass(e.target.value)} /></label>
+                  <label>विषय<input value={resourceSubject} onChange={(e) => setResourceSubject(e.target.value)} /></label>
+                  <label>सामग्री का प्रकार<input value={resourceType} onChange={(e) => setResourceType(e.target.value)} required /></label>
+                  <label>भाषा<input value={resourceLanguage} onChange={(e) => setResourceLanguage(e.target.value)} required /></label>
+                  <label>लेखक / प्रकाशक<input value={resourcePublisher} onChange={(e) => setResourcePublisher(e.target.value)} required /></label>
+                  <label>पंजीकृत सत्यापित स्रोत<select value={resourceSourceId} onChange={(e) => setResourceSourceId(e.target.value)} required><option value="">स्रोत चुनें</option>{sources.filter((s) => s.verification_status === "verified" && s.authority_identity_status === "verified" && s.source_class !== "discovery_only").map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+                  <label className="cms-span-two">मूल स्रोत / सामग्री URL<input type="url" value={resourceSourceUrl} onChange={(e) => setResourceSourceUrl(e.target.value)} required /></label>
+                  <label>अधिकार स्थिति<select value={resourceRights} onChange={(e) => setResourceRights(e.target.value)}><option value="unknown">पुष्टि लंबित</option><option value="restricted">उपयोग प्रतिबंधित</option><option value="verified_permission">लिखित अनुमति प्राप्त</option><option value="public_domain">Public domain</option><option value="permitted_official_publication">अनुमत आधिकारिक प्रकाशन</option></select></label>
+                  <label className="cms-checkbox"><input type="checkbox" checked={resourceCanDownload} onChange={(e) => setResourceCanDownload(e.target.checked)} /> डाउनलोड सुविधा देना है (केवल अनुमति प्रमाण होने पर)</label>
+                  <label>अधिकार / लाइसेंस प्रमाण URL<input type="url" value={resourceRightsEvidence} onChange={(e) => setResourceRightsEvidence(e.target.value)} /></label>
+                  <label>डाउनलोड / फ़ाइल URL<input type="url" value={resourceDownloadUrl} onChange={(e) => setResourceDownloadUrl(e.target.value)} disabled={!resourceCanDownload} /></label>
+                  <label>फ़ाइल प्रारूप<input value={resourceFileFormat} onChange={(e) => setResourceFileFormat(e.target.value)} /></label>
+                  <label>संस्करण / प्रकाशन<input value={resourceEdition} onChange={(e) => setResourceEdition(e.target.value)} /></label>
+                  <label className="cms-span-two">इस बदलाव का कारण<input value={resourceChangeReason} onChange={(e) => setResourceChangeReason(e.target.value)} required /></label>
+                  <div className="cms-span-two"><button className="cms-button cms-button-primary" disabled={busy}>संसाधन ड्राफ्ट सुरक्षित करें</button></div>
+                </form>
+                <p className="cms-hint">अधिकार स्थिति अज्ञात/प्रतिबंधित होने पर भी स्रोत लिंक रखा जा सकता है, लेकिन डाउनलोड तभी खुलेगा जब अनुमति का प्रमाण और फ़ाइल URL दोनों मौजूद हों।</p>
+              </section>}
+              <section className="cms-card">
+                <h2>संसाधन सूची ({resources.length})</h2>
+                {resources.length === 0 ? <p className="cms-empty">अभी कोई संसाधन दर्ज नहीं है।</p> : resources.map((item) => <div className="cms-record-row" key={item.id}>
+                  <div><strong>{item.title ?? item.slug}</strong><span>{item.author_or_publisher ?? "प्रकाशक दर्ज नहीं"} · {item.source_name ?? "स्रोत नहीं"} · {statusLabel(item.status)}</span><small>अधिकार: {item.rights_status ?? "unknown"} · Download: {item.can_download ? "अनुमत" : "बंद"}</small></div>
+                  <div className="cms-record-actions">
+                    {can(profile, "resource.manage") && ["draft", "changes_requested"].includes(item.status) && <button onClick={() => void runResourceAction(item.id, "submit")} disabled={busy}>समीक्षा भेजें</button>}
+                    {can(profile, "content.publish") && item.status === "approved" && <button className="cms-button-primary" onClick={() => void runResourceAction(item.id, "publish")} disabled={busy}>प्रकाशित करें</button>}
+                  </div>
+                </div>)}
+              </section>
+            </div>
+          )}
+
           {tab === "reviews" && (
             <section className="cms-card">
               <h2>लंबित समीक्षा ({reviews.length})</h2>
@@ -752,6 +873,18 @@ export default function CmsPage() {
                   <button className="cms-danger-button" onClick={() => void decideReview(task.task_id, "rejected")} disabled={busy}>अस्वीकार</button>
                 </div>
               </div>)}
+
+              {resourceReviews.length > 0 && <section className="cms-resource-review-list">
+                <h2>संसाधन समीक्षा ({resourceReviews.length})</h2>
+                {resourceReviews.map((task) => <div className="cms-review-card" key={task.task_id}>
+                  <div><span className="cms-eyebrow">{task.review_kind === "editorial" ? "संसाधन संपादकीय समीक्षा" : "संसाधन विषय समीक्षा"}</span><h3>{task.title}</h3><p>{task.description}</p><small>{task.source_name ?? "स्रोत दर्ज नहीं"} · अधिकार: {task.rights_status} · Download: {task.can_download ? "चालू" : "बंद"}</small></div>
+                  <div className="cms-record-actions">
+                    <button onClick={() => void decideResourceReview(task.task_id, "approved")} disabled={busy}>स्वीकृत करें</button>
+                    <button onClick={() => void decideResourceReview(task.task_id, "changes_requested")} disabled={busy}>सुधार माँगें</button>
+                    <button className="cms-danger-button" onClick={() => void decideResourceReview(task.task_id, "rejected")} disabled={busy}>अस्वीकार</button>
+                  </div>
+                </div>)}
+              </section>}
               <p className="cms-hint">लेखक स्वयं अपनी सामग्री की समीक्षा नहीं कर सकता। संपादकीय और विषय समीक्षा अलग-अलग व्यक्तियों से होनी चाहिए।</p>
             </section>
           )}
