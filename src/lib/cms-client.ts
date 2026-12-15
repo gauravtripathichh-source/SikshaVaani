@@ -105,7 +105,9 @@ export async function signUp(email: string, password: string, displayName: strin
     email,
     password,
     data: { display_name: displayName },
-    gotrue_meta_security: {},
+    options: {
+      emailRedirectTo: typeof window !== "undefined" ? `${window.location.origin}/cms/` : undefined,
+    },
   });
   if (payload.access_token && payload.refresh_token) return saveSession(payload);
   return null;
