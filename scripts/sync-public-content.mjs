@@ -22,7 +22,7 @@ const response = await fetch(endpoint, {
 
 if (!response.ok) {
   const detail = (await response.text()).slice(0, 500);
-  throw new Error(\`Public content snapshot failed (\${response.status}): \${detail}\`);
+  throw new Error(`Public content snapshot failed (${response.status}): ${detail}`);
 }
 
 const snapshot = await response.json();
@@ -57,4 +57,4 @@ const output = resolve("src/generated/public-content.json");
 await mkdir(dirname(output), { recursive: true });
 await writeFile(output, JSON.stringify({ content, resources }, null, 2) + "\n", "utf8");
 
-console.log(\`Public content snapshot synced: \${content.length} updates, \${resources.length} resources.\`);
+console.log(`Public content snapshot synced: ${content.length} updates, ${resources.length} resources.`);
