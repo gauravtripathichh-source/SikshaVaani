@@ -46,9 +46,7 @@ const resources = snapshot.resources.filter((item) =>
   item.editorialStatus === "published" &&
   item.visibility === "public" &&
   item.sourceVerificationStatus === "verified" &&
-  item.rightsStatus === "allowed" &&
-  item.downloadUrl &&
-  item.rightsEvidenceUrl &&
+  item.sourceUrl &&
   item.slug &&
   item.title
 );
