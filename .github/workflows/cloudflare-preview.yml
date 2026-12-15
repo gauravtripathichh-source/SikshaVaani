@@ -48,6 +48,7 @@ jobs:
           test -f out/search/index.html
           test -f out/reports/index.html
           test -f out/category/department-orders/index.html
+          test -f out/cms/index.html
           test -f out/404.html
 
       - name: Dependency security audit
