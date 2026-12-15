@@ -45,9 +45,9 @@ type DocumentRecord = {
 };
 type ContentRecord = {
   id: string; slug: string; title?: string; summary?: string; content_kind: string;
-  status: string; issuer_name?: string; issue_date?: string; updated_at: string;
+  status: string; primary_category_key?: string; issuer_name?: string; issue_date?: string; updated_at: string;
   current_version_id: string; created_by?: string; body?: Record<string, unknown>;
-  summary?: string; document_number?: string; effective_from?: string; deadline?: string;
+  document_number?: string; effective_from?: string; deadline?: string;
   last_verified_at?: string; applicability_status?: string; applicability_summary?: string;
   validity_status?: string; urgency?: string;
   hindi_explanation?: { summary?: string; keyPoints?: string[]; requiredActions?: string[]; cautions?: string[] };
@@ -340,8 +340,8 @@ export default function CmsPage() {
     setDraftKeyPoints((item.hindi_explanation?.keyPoints ?? []).join("\n"));
     setDraftActions((item.hindi_explanation?.requiredActions ?? []).join("\n"));
     setDraftCautions((item.hindi_explanation?.cautions ?? []).join("\n"));
-    setDraftSourceId(item.source_ids?.[0] ?? "");
-    setDraftDocumentId(item.document_ids?.[0] ?? "");
+    setDraftSourceId(item.source_ids?.find((id) => sources.some((source) => source.id === id && source.verification_status === "verified" && source.endpoint_status === "usable_public_listing")) ?? "");
+    setDraftDocumentId(item.document_ids?.find((id) => documents.some((doc) => doc.id === id && doc.verification_status === "verified")) ?? "");
     setDraftChangeReason("");
     setTab("content");
     window.scrollTo({ top: 0, behavior: "smooth" });
