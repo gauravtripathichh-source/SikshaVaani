@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PublicPageLayout } from "../../../components/public-shell";
 import { getCategoryBySlug, portalCategories } from "../../../lib/categories";
+import { getPublishedContentByCategory } from "../../../lib/content-registry";
 
 export const dynamicParams = false;
 
@@ -32,6 +33,7 @@ export default async function CategoryPage({
   const { slug } = await params;
   const category = getCategoryBySlug(slug);
   if (!category) notFound();
+  const records = getPublishedContentByCategory(slug);
 
   return (
     <PublicPageLayout>
@@ -44,14 +46,31 @@ export default async function CategoryPage({
           <div className="page-card-heading">
             <div>
               <h2 id="category-content-heading">इस श्रेणी की सामग्री</h2>
-              <p>प्रकाशित सामग्री केवल स्रोत और संपादकीय जाँच पूरी होने के बाद दिखाई जाएगी।</p>
+              <p>केवल प्रकाशित और स्रोत-जाँचे गए रिकॉर्ड यहाँ दिखाई देंगे।</p>
             </div>
-            <span className="page-status">सत्यापित सामग्री लंबित</span>
+            <span className="page-status">{records.length ? `${records.length} प्रकाशित रिकॉर्ड` : "सत्यापित सामग्री लंबित"}</span>
           </div>
-          <div className="page-empty">
-            <strong>अभी कोई सत्यापित सामग्री प्रकाशित नहीं है</strong>
-            <p>हम अपुष्ट आदेश, अनुमानित तारीखें या उदाहरण के नाम पर नकली सरकारी सूचना नहीं दिखाते। सामग्री उपलब्ध होने पर यहाँ मूल स्रोत, संबंधित तिथियाँ और लागू होने की स्थिति दी जाएगी।</p>
-          </div>
+          {records.length ? (
+            <div className="page-link-grid">
+              {records.map((record) => (
+                <article className="page-result-card" key={record.id}>
+                  <strong>{record.title}</strong>
+                  <span>{record.issuer}{record.documentNumber ? ` • ${record.documentNumber}` : ""}</span>
+                  <span>{record.summary}</span>
+                  <span>जारी: {record.issueDate ?? "उपलब्ध नहीं"} • अंतिम सत्यापन: {record.lastVerifiedAt}</span>
+                  <div className="page-inline-links">
+                    <a className="text-link" href={record.originalDocumentUrl} target="_blank" rel="noopener noreferrer">मूल दस्तावेज़ देखें</a>
+                    <Link className="text-link" href="/updates">सभी अपडेट</Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="page-empty">
+              <strong>अभी कोई सत्यापित सामग्री प्रकाशित नहीं है</strong>
+              <p>हम अपुष्ट आदेश, अनुमानित तारीखें या उदाहरण के नाम पर नकली सरकारी सूचना नहीं दिखाते। सामग्री उपलब्ध होने पर यहाँ मूल स्रोत, संबंधित तिथियाँ और लागू होने की स्थिति दी जाएगी।</p>
+            </div>
+          )}
         </section>
         <div className="page-inline-links">
           <Link href="/search">इस विषय को खोजें</Link>
