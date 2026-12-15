@@ -26,8 +26,13 @@ function rightsLabel(status: string): string {
   }
 }
 
+const EMPTY_RESOURCE_ROUTE = "__no-published-resource__";
+
 export function generateStaticParams() {
-  return getPublishedResources().map(({ slug }) => ({ slug }));
+  const resources = getPublishedResources();
+  return resources.length
+    ? resources.map(({ slug }) => ({ slug }))
+    : [{ slug: EMPTY_RESOURCE_ROUTE }];
 }
 
 export async function generateMetadata({
@@ -50,6 +55,7 @@ export default async function ResourceDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  if (slug === EMPTY_RESOURCE_ROUTE) notFound();
   const resource = getPublishedResourceBySlug(slug);
   if (!resource) notFound();
 
