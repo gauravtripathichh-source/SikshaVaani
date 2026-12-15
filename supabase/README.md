@@ -15,7 +15,7 @@ It intentionally excludes Auth users, user role assignments, CMS content/drafts,
 
 ## Incremental migration history
 
-The repository currently retains the initial private CMS foundation and RLS hardening migrations. The connected project has additional applied migrations recorded in Supabase migration history. Their complete incremental source files are not yet all backfilled into this repository. Until that is reconciled, use `schema.sql` as the structural recovery reference, and treat migration-source parity as a release blocker. Do not claim that a clean `supabase db reset` reproduces the connected project yet.
+The repository retains the initial private CMS foundation and RLS hardening migrations plus selected later hardening patches. The connected project has additional applied migrations recorded in Supabase migration history. Their complete incremental source files are not yet all backfilled into this repository. Until that is reconciled, use `schema.sql` as the structural recovery reference, and treat migration-source parity as a release blocker. Do not claim that a clean `supabase db reset` reproduces the connected project yet.
 
 ## Security notes
 
