@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import {
   acceptEmailVerificationRedirect,
   CmsApiError,
@@ -36,7 +37,7 @@ type Source = {
   authority_name?: string;
 };
 
-type Authority = { id: string; name: string; authority_key: string; authority_identity_status: string };
+type Authority = { id: string; name: string; authority_key: string; authority_identity_status: string; canonical_website?: string };
 type DocumentRecord = {
   id: string; title: string; issuer_name: string; document_number?: string;
   original_url: string; issue_date?: string; verification_status: string;
@@ -189,7 +190,7 @@ export default function CmsPage() {
     return list.filter((item) => item.allowed);
   }, [profile]);
 
-  const loadWorkspace = useCallback(async () => {
+  const loadWorkspace = useCallback(async (currentProfile: CmsProfile | null) => {
     const results = await Promise.allSettled([
       cmsApi<DashboardData>("dashboard"),
       cmsApi<{ items: ContentRecord[] }>("content"),
@@ -205,11 +206,11 @@ export default function CmsPage() {
     if (results[4].status === "fulfilled") setDocuments(results[4].value.items ?? []);
     if (results[5].status === "fulfilled") setReviews(results[5].value.items ?? []);
 
-    if (can(profile, "users.manage")) {
+    if (can(currentProfile, "users.manage")) {
       const userResult = await cmsApi<{ items: CmsUser[] }>("users").catch(() => ({ items: [] }));
       setUsers(userResult.items ?? []);
     }
-  }, [profile]);
+  }, []);
 
   const loadIdentity = useCallback(async () => {
     if (!session) return;
@@ -220,7 +221,7 @@ export default function CmsPage() {
       const me = await cmsApi<CmsProfile>("me");
       setProfile(me);
       setPendingAccess(false);
-      await loadWorkspace();
+      await loadWorkspace(me);
     } catch (caught) {
       const status = caught instanceof CmsApiError ? caught.status : 0;
       if (status === 403) {
@@ -254,7 +255,7 @@ export default function CmsPage() {
     if (tabs.length && !tabs.some((item) => item.key === tab)) setTab(tabs[0].key);
   }, [tabs, tab]);
 
-  async function handleAuth(event: React.FormEvent<HTMLFormElement>) {
+  async function handleAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true); setError(""); setNotice("");
     try {
@@ -279,7 +280,7 @@ export default function CmsPage() {
     }
   }
 
-  async function handleBootstrap(event: React.FormEvent<HTMLFormElement>) {
+  async function handleBootstrap(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
     try {
       await cmsApi("bootstrap-admin", { method: "POST", body: { token: bootstrapCode.trim() } });
@@ -299,7 +300,7 @@ export default function CmsPage() {
     setBusy(false);
   }
 
-  async function createSource(event: React.FormEvent<HTMLFormElement>) {
+  async function createSource(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
     try {
       const host = new URL(sourceUrl).host;
@@ -312,12 +313,12 @@ export default function CmsPage() {
         reviewNote: "Initial CMS intake. Human verification required; automated monitoring remains disabled.",
       }});
       setSourceName(""); setSourceUrl(""); setNotice("स्रोत रजिस्ट्री में जोड़ दिया गया। अभी उसकी पुष्टि लंबित है।");
-      await loadWorkspace();
+      await loadWorkspace(profile);
     } catch (caught) { setError(messageOf(caught)); }
     finally { setBusy(false); }
   }
 
-  async function verifySource(event: React.FormEvent<HTMLFormElement>) {
+  async function verifySource(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (!verifySourceId) return;
     setBusy(true); setError(""); setNotice("");
     try {
@@ -328,12 +329,12 @@ export default function CmsPage() {
       }});
       setVerifySourceId(""); setVerifyEvidence(""); setLiveListingVerified(false);
       setNotice("स्रोत सत्यापन दर्ज हो गया।");
-      await loadWorkspace();
+      await loadWorkspace(profile);
     } catch (caught) { setError(messageOf(caught)); }
     finally { setBusy(false); }
   }
 
-  async function createDocument(event: React.FormEvent<HTMLFormElement>) {
+  async function createDocument(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
     try {
       await cmsApi("documents", { method: "POST", body: {
@@ -343,12 +344,12 @@ export default function CmsPage() {
       }});
       setDocumentTitle(""); setDocumentIssuer(""); setDocumentUrl(""); setDocumentNumber(""); setDocumentDate("");
       setNotice("दस्तावेज़ का रिकॉर्ड बन गया। मूल दस्तावेज़ का सत्यापन अभी बाकी है।");
-      await loadWorkspace();
+      await loadWorkspace(profile);
     } catch (caught) { setError(messageOf(caught)); }
     finally { setBusy(false); }
   }
 
-  async function verifyDocument(event: React.FormEvent<HTMLFormElement>) {
+  async function verifyDocument(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (!verifyDocumentId) return;
     setBusy(true); setError(""); setNotice("");
     try {
@@ -358,7 +359,7 @@ export default function CmsPage() {
       }});
       setVerifyDocumentId(""); setDocumentEvidence("");
       setNotice("दस्तावेज़ सत्यापन दर्ज हो गया।");
-      await loadWorkspace();
+      await loadWorkspace(profile);
     } catch (caught) { setError(messageOf(caught)); }
     finally { setBusy(false); }
   }
@@ -367,7 +368,7 @@ export default function CmsPage() {
     return value.split("\\n").map((item) => item.trim()).filter(Boolean);
   }
 
-  async function createDraft(event: React.FormEvent<HTMLFormElement>) {
+  async function createDraft(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
     try {
       const created = await cmsApi<{ id: string; version_id: string }>("content", { method: "POST", body: {
@@ -401,7 +402,7 @@ export default function CmsPage() {
       setDraftIssueDate(""); setDraftEffectiveDate(""); setDraftDeadline(""); setDraftVerifiedAt("");
       setDraftApplicabilityText(""); setDraftHindiSummary(""); setDraftKeyPoints(""); setDraftActions(""); setDraftCautions("");
       setDraftChangeReason(""); setDraftSourceId(""); setDraftDocumentId("");
-      await loadWorkspace();
+      await loadWorkspace(profile);
       setTab("content");
     } catch (caught) { setError(messageOf(caught)); }
     finally { setBusy(false); }
@@ -412,7 +413,7 @@ export default function CmsPage() {
     try {
       await cmsApi(\`content/\${id}/\${action}\`, { method: "POST", body: {} });
       setNotice(action === "submit" ? "समीक्षा के लिए भेज दिया गया।" : "सामग्री सार्वजनिक कर दी गई।");
-      await loadWorkspace();
+      await loadWorkspace(profile);
     } catch (caught) { setError(messageOf(caught)); }
     finally { setBusy(false); }
   }
@@ -422,17 +423,17 @@ export default function CmsPage() {
     try {
       await cmsApi(\`reviews/\${taskId}/decision\`, { method: "POST", body: { decision } });
       setNotice("समीक्षा निर्णय दर्ज हो गया।");
-      await loadWorkspace();
+      await loadWorkspace(profile);
     } catch (caught) { setError(messageOf(caught)); }
     finally { setBusy(false); }
   }
 
-  async function assignRole(event: React.FormEvent<HTMLFormElement>) {
+  async function assignRole(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
     try {
       await cmsApi(\`users/\${targetUserId}/roles\`, { method: "POST", body: { roleKey: targetRole } });
       setTargetUserId(""); setNotice("भूमिका सौंप दी गई।");
-      await loadWorkspace();
+      await loadWorkspace(profile);
     } catch (caught) { setError(messageOf(caught)); }
     finally { setBusy(false); }
   }
@@ -441,7 +442,7 @@ export default function CmsPage() {
     setBusy(true); setError(""); setNotice("");
     try {
       await cmsApi(\`roles/\${assignmentId}/revoke\`, { method: "POST", body: { note: "Revoked by CMS administrator." } });
-      setNotice("भूमिका वापस ले ली गई।"); await loadWorkspace();
+      setNotice("भूमिका वापस ले ली गई।"); await loadWorkspace(profile);
     } catch (caught) { setError(messageOf(caught)); }
     finally { setBusy(false); }
   }
@@ -521,7 +522,7 @@ export default function CmsPage() {
         <section className="cms-workspace">
           <div className="cms-page-heading">
             <div><p className="cms-eyebrow">ShikshaVaani · कार्यक्षेत्र</p><h1>{tabs.find((item) => item.key === tab)?.label ?? "CMS"}</h1></div>
-            <button className="cms-button cms-button-secondary" onClick={() => void loadWorkspace()} disabled={busy}>↻ रीफ़्रेश</button>
+            <button className="cms-button cms-button-secondary" onClick={() => void loadWorkspace(profile)} disabled={busy}>↻ रीफ़्रेश</button>
           </div>
           {notice && <div className="cms-alert cms-alert-success">{notice}</div>}
           {error && <div className="cms-alert cms-alert-error">{error}</div>}
