@@ -15,7 +15,7 @@ export type CmsSession = {
 };
 
 const SESSION_KEY = "shikshavaani.cms.session.v1";
-const API_BASE = SUPABASE_URL.replace(/\/$/, "");
+const API_BASE = SUPABASE_URL.endsWith('/') ? SUPABASE_URL.slice(0, -1) : SUPABASE_URL;
 
 export class CmsApiError extends Error {
   status: number;
@@ -159,7 +159,7 @@ export async function cmsApi<T = unknown>(
   let session = await validSession();
 
   const call = async (accessToken: string) => fetch(
-    `${API_BASE}/functions/v1/cms-api/${path.replace(/^\\//, "")}`,
+    `${API_BASE}/functions/v1/cms-api/${path.split("/").filter(Boolean).join("/")}`,
     {
       method,
       headers: {
