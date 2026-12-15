@@ -1,0 +1,7 @@
+project_id = "tdvegfpruehjstvxchbk"
+
+[functions.cms-api]
+verify_jwt = true
+
+[functions.correction-intake]
+verify_jwt = false
