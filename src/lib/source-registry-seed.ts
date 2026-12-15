@@ -175,6 +175,120 @@ export const sourceRegistrySeed: readonly SourceRegistrySeedEntry[] = [
     lastReviewedOn: "2026-12-15",
     reviewNote:
       "Search indexing surfaced School Education Department notices, including an item dated 2026-07-25, and a department attribution in the result. Direct page access was not confirmed during this review. Verify page ownership, current listing content, and direct links before promoting this endpoint to a primary source."
+  },
+  {
+    id: "doppfi-rules-acts",
+    authorityName: "Directorate of Pension, Provident Fund and Insurance, Finance Department, Government of Madhya Pradesh",
+    endpointName: "Rules & Acts",
+    canonicalUrl: "https://pension.mp.gov.in/rules",
+    authorityEvidenceUrl: "https://pension.mp.gov.in/",
+    authorityIdentityStatus: "verified",
+    sourceClass: "primary",
+    endpointKind: "public_listing",
+    endpointStatus: "freshness_conflict",
+    categoryCoverage: ["salary-finance-tax", "teacher-service-rules"],
+    monitoring: {
+      mode: "candidate",
+      prerequisites: noAutomationApproval
+    },
+    lastReviewedOn: "2026-12-15",
+    reviewNote:
+      "The search index showed Last Updated: 15 Dec 2026, while the browser-opened cached snapshot showed 11 Aug 2026. The page is maintained by DoPPFI under the Finance Department, but the freshness mismatch must be resolved before monitoring."
+  },
+  {
+    id: "doppfi-pension-circulars",
+    authorityName: "Directorate of Pension, Provident Fund and Insurance, Finance Department, Government of Madhya Pradesh",
+    endpointName: "Pension Circulars",
+    canonicalUrl: "https://pension.mp.gov.in/pension-circulars",
+    authorityEvidenceUrl: "https://pension.mp.gov.in/",
+    authorityIdentityStatus: "verified",
+    sourceClass: "primary",
+    endpointKind: "public_listing",
+    endpointStatus: "stale_listing",
+    categoryCoverage: ["salary-finance-tax", "teacher-service-rules"],
+    monitoring: {
+      mode: "manual_only",
+      prerequisites: noAutomationApproval
+    },
+    lastReviewedOn: "2026-12-15",
+    reviewNote:
+      "The public listing identifies DoPPFI and Pension Circulars, but the opened snapshot reports Last Updated: 11 Aug 2026. Use for manual pension-related verification; do not assume a current feed."
+  },
+  {
+    id: "mp-gad-landing",
+    authorityName: "General Administration Department, Government of Madhya Pradesh",
+    endpointName: "GAD official website",
+    canonicalUrl: "http://www.gad.mp.gov.in/",
+    authorityEvidenceUrl: "https://neemuch.nic.in/en/government-websites/",
+    authorityIdentityStatus: "verified",
+    sourceClass: "official_discovery",
+    endpointKind: "department_landing",
+    endpointStatus: "live_access_not_confirmed",
+    categoryCoverage: ["teacher-service-rules", "important-notices"],
+    monitoring: {
+      mode: "manual_only",
+      prerequisites: noAutomationApproval
+    },
+    lastReviewedOn: "2026-12-15",
+    reviewNote:
+      "The official District Neemuch Government of Madhya Pradesh website directory lists the GAD URL. Direct current page access and its circular/listing structure were not confirmed in this review. Treat as an official discovery pointer, not an item-level verified order."
+  },
+  {
+    id: "mp-govt-press-gazette",
+    authorityName: "Government Press / Printing and Stationery Department, Government of Madhya Pradesh",
+    endpointName: "Government Press and Gazette portal",
+    canonicalUrl: "https://govtpress.mp.gov.in/",
+    authorityEvidenceUrl: "https://burhanpur.nic.in/en/government-websites/",
+    authorityIdentityStatus: "verified",
+    sourceClass: "primary",
+    endpointKind: "archive_listing",
+    endpointStatus: "live_access_not_confirmed",
+    categoryCoverage: ["teacher-service-rules", "important-notices", "department-orders"],
+    monitoring: {
+      mode: "manual_only",
+      prerequisites: noAutomationApproval
+    },
+    lastReviewedOn: "2026-12-15",
+    reviewNote:
+      "The official District Burhanpur Government website lists MP Printing and Stationery Department at this government domain. A Gazette archive page is also listed by an official MP district directory under an older govtpressmp.nic.in hostname. Current portal routing and direct access were not confirmed; use manual source verification until that is resolved."
+  },
+  {
+    id: "mp-finance-department",
+    authorityName: "Finance Department, Government of Madhya Pradesh",
+    endpointName: "Finance Department website",
+    canonicalUrl: "http://www.finance.mp.gov.in/",
+    authorityEvidenceUrl: "https://pension.mp.gov.in/",
+    authorityIdentityStatus: "needs_reverification",
+    sourceClass: "official_discovery",
+    endpointKind: "department_landing",
+    endpointStatus: "live_access_not_confirmed",
+    categoryCoverage: ["salary-finance-tax", "teacher-service-rules"],
+    monitoring: {
+      mode: "manual_only",
+      prerequisites: noAutomationApproval
+    },
+    lastReviewedOn: "2026-12-15",
+    reviewNote:
+      "The Finance Department URL appears in the Important Links section of the official DoPPFI site. The linked destination was not directly inspected in this review; re-verify destination, certificate, current ownership, and public documents before relying on it."
+  },
+  {
+    id: "mp-jansampark-latest-news",
+    authorityName: "Department of Public Relations, Government of Madhya Pradesh",
+    endpointName: "Jansampark latest news",
+    canonicalUrl: "https://jansampark.mp.gov.in/",
+    authorityEvidenceUrl: "https://jansampark.mp.gov.in/",
+    authorityIdentityStatus: "verified",
+    sourceClass: "official_discovery",
+    endpointKind: "public_notice_page",
+    endpointStatus: "freshness_conflict",
+    categoryCoverage: ["important-notices", "academic-exams"],
+    monitoring: {
+      mode: "manual_only",
+      prerequisites: noAutomationApproval
+    },
+    lastReviewedOn: "2026-12-15",
+    reviewNote:
+      "The search result identifies the official Public Relations Department and says the site was updated 14 Dec 2026, while its visible latest-news dates appear to be from 2024. Treat as an official press-release discovery channel only; verify each item and the live freshness state before reporting."
   }
 ];
 
