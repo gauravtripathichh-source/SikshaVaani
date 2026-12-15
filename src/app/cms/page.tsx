@@ -540,7 +540,7 @@ export default function CmsPage() {
   async function runResourceAction(id: string, action: "submit" | "publish") {
     setBusy(true); setError(""); setNotice("");
     try {
-      await cmsApi(\`resources/\${id}/\${action}\`, { method: "POST", body: {} });
+      await cmsApi(`resources/${id}/${action}`, { method: "POST", body: {} });
       setNotice(action === "submit" ? "संसाधन समीक्षा के लिए भेज दिया गया।" : "संसाधन प्रकाशित हो गया।");
       await loadWorkspace(profile);
     } catch (caught) { setError(messageOf(caught)); }
@@ -550,7 +550,7 @@ export default function CmsPage() {
   async function decideResourceReview(taskId: string, decision: string) {
     setBusy(true); setError(""); setNotice("");
     try {
-      await cmsApi(\`resource-reviews/\${taskId}/decision\`, { method: "POST", body: { decision } });
+      await cmsApi(`resource-reviews/${taskId}/decision`, { method: "POST", body: { decision } });
       setNotice("संसाधन समीक्षा निर्णय दर्ज हो गया।");
       await loadWorkspace(profile);
     } catch (caught) { setError(messageOf(caught)); }
