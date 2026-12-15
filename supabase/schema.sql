@@ -2555,72 +2555,72 @@ grant execute on function cms_private.require_permission(uuid,text) to service_r
 grant execute on function cms_private.claim_first_admin(uuid,text) to service_role;
 grant execute on function cms_private.refresh_public_snapshot() to service_role;
 
-revoke all on function public.cms_api_assign_role(p_actor_id uuid, p_target_user_id uuid, p_role_key text, p_note text) from public, anon, authenticated;
-grant execute on function public.cms_api_assign_role(p_actor_id uuid, p_target_user_id uuid, p_role_key text, p_note text) to service_role;
-revoke all on function public.cms_api_attach_document(p_actor_id uuid, p_content_version_id uuid, p_document_id uuid, p_primary boolean) from public, anon, authenticated;
-grant execute on function public.cms_api_attach_document(p_actor_id uuid, p_content_version_id uuid, p_document_id uuid, p_primary boolean) to service_role;
-revoke all on function public.cms_api_attach_source(p_actor_id uuid, p_content_version_id uuid, p_source_id uuid, p_evidence_note text, p_primary boolean) from public, anon, authenticated;
-grant execute on function public.cms_api_attach_source(p_actor_id uuid, p_content_version_id uuid, p_source_id uuid, p_evidence_note text, p_primary boolean) to service_role;
-revoke all on function public.cms_api_claim_first_admin(p_actor_id uuid, p_token text) from public, anon, authenticated;
-grant execute on function public.cms_api_claim_first_admin(p_actor_id uuid, p_token text) to service_role;
-revoke all on function public.cms_api_create_authority(p_actor_id uuid, p_authority_key text, p_name text, p_short_name text, p_canonical_website text, p_evidence_url text) from public, anon, authenticated;
-grant execute on function public.cms_api_create_authority(p_actor_id uuid, p_authority_key text, p_name text, p_short_name text, p_canonical_website text, p_evidence_url text) to service_role;
-revoke all on function public.cms_api_create_document(p_actor_id uuid, p_title text, p_issuer_name text, p_original_url text, p_authority_id uuid, p_source_id uuid, p_document_number text, p_issue_date date, p_effective_date date, p_deadline date, p_original_language text, p_checksum_sha256 text, p_notes text) from public, anon, authenticated;
-grant execute on function public.cms_api_create_document(p_actor_id uuid, p_title text, p_issuer_name text, p_original_url text, p_authority_id uuid, p_source_id uuid, p_document_number text, p_issue_date date, p_effective_date date, p_deadline date, p_original_language text, p_checksum_sha256 text, p_notes text) to service_role;
-revoke all on function public.cms_api_create_draft(p_actor_id uuid, p_slug text, p_content_kind text, p_category_key text, p_title text, p_summary text, p_body jsonb, p_change_reason text) from public, anon, authenticated;
-grant execute on function public.cms_api_create_draft(p_actor_id uuid, p_slug text, p_content_kind text, p_category_key text, p_title text, p_summary text, p_body jsonb, p_change_reason text) to service_role;
-revoke all on function public.cms_api_create_resource_draft(p_actor_id uuid, p_slug text, p_title text, p_description text, p_source_id uuid, p_source_url text, p_class_level text, p_subject text, p_resource_type text, p_language text, p_author_or_publisher text, p_rights_status text, p_rights_evidence_url text, p_can_download boolean, p_download_url text, p_file_format text, p_file_size_bytes bigint, p_edition text, p_change_reason text) from public, anon, authenticated;
-grant execute on function public.cms_api_create_resource_draft(p_actor_id uuid, p_slug text, p_title text, p_description text, p_source_id uuid, p_source_url text, p_class_level text, p_subject text, p_resource_type text, p_language text, p_author_or_publisher text, p_rights_status text, p_rights_evidence_url text, p_can_download boolean, p_download_url text, p_file_format text, p_file_size_bytes bigint, p_edition text, p_change_reason text) to service_role;
-revoke all on function public.cms_api_create_source(p_actor_id uuid, p_name text, p_source_url text, p_canonical_host text, p_source_class text, p_trust_level text, p_authority_id uuid, p_authority_evidence_url text, p_allowed_use text, p_notes text) from public, anon, authenticated;
-grant execute on function public.cms_api_create_source(p_actor_id uuid, p_name text, p_source_url text, p_canonical_host text, p_source_class text, p_trust_level text, p_authority_id uuid, p_authority_evidence_url text, p_allowed_use text, p_notes text) to service_role;
-revoke all on function public.cms_api_create_source_v2(p_actor_id uuid, p_name text, p_source_url text, p_canonical_host text, p_source_class text, p_authority_id uuid, p_authority_evidence_url text, p_endpoint_kind text, p_endpoint_status text, p_category_coverage text[], p_monitoring_mode text, p_review_note text) from public, anon, authenticated;
-grant execute on function public.cms_api_create_source_v2(p_actor_id uuid, p_name text, p_source_url text, p_canonical_host text, p_source_class text, p_authority_id uuid, p_authority_evidence_url text, p_endpoint_kind text, p_endpoint_status text, p_category_coverage text[], p_monitoring_mode text, p_review_note text) to service_role;
-revoke all on function public.cms_api_dashboard(p_actor_id uuid) from public, anon, authenticated;
-grant execute on function public.cms_api_dashboard(p_actor_id uuid) to service_role;
-revoke all on function public.cms_api_decide_resource_review(p_actor_id uuid, p_task_id uuid, p_decision text, p_note text) from public, anon, authenticated;
-grant execute on function public.cms_api_decide_resource_review(p_actor_id uuid, p_task_id uuid, p_decision text, p_note text) to service_role;
-revoke all on function public.cms_api_decide_review(p_actor_id uuid, p_task_id uuid, p_decision text, p_note text) from public, anon, authenticated;
-grant execute on function public.cms_api_decide_review(p_actor_id uuid, p_task_id uuid, p_decision text, p_note text) to service_role;
-revoke all on function public.cms_api_list_authorities(p_actor_id uuid) from public, anon, authenticated;
-grant execute on function public.cms_api_list_authorities(p_actor_id uuid) to service_role;
-revoke all on function public.cms_api_list_content(p_actor_id uuid, p_status text, p_limit integer, p_offset integer) from public, anon, authenticated;
-grant execute on function public.cms_api_list_content(p_actor_id uuid, p_status text, p_limit integer, p_offset integer) to service_role;
-revoke all on function public.cms_api_list_documents(p_actor_id uuid, p_limit integer, p_offset integer) from public, anon, authenticated;
-grant execute on function public.cms_api_list_documents(p_actor_id uuid, p_limit integer, p_offset integer) to service_role;
-revoke all on function public.cms_api_list_resource_reviews(p_actor_id uuid, p_review_kind text) from public, anon, authenticated;
-grant execute on function public.cms_api_list_resource_reviews(p_actor_id uuid, p_review_kind text) to service_role;
-revoke all on function public.cms_api_list_resources(p_actor_id uuid) from public, anon, authenticated;
-grant execute on function public.cms_api_list_resources(p_actor_id uuid) to service_role;
-revoke all on function public.cms_api_list_reviews(p_actor_id uuid, p_review_kind text) from public, anon, authenticated;
-grant execute on function public.cms_api_list_reviews(p_actor_id uuid, p_review_kind text) to service_role;
-revoke all on function public.cms_api_list_sources(p_actor_id uuid, p_limit integer, p_offset integer) from public, anon, authenticated;
-grant execute on function public.cms_api_list_sources(p_actor_id uuid, p_limit integer, p_offset integer) to service_role;
-revoke all on function public.cms_api_list_users(p_actor_id uuid, p_limit integer, p_offset integer) from public, anon, authenticated;
-grant execute on function public.cms_api_list_users(p_actor_id uuid, p_limit integer, p_offset integer) to service_role;
-revoke all on function public.cms_api_me(p_actor_id uuid) from public, anon, authenticated;
-grant execute on function public.cms_api_me(p_actor_id uuid) to service_role;
-revoke all on function public.cms_api_publish(p_actor_id uuid, p_content_id uuid) from public, anon, authenticated;
-grant execute on function public.cms_api_publish(p_actor_id uuid, p_content_id uuid) to service_role;
-revoke all on function public.cms_api_publish_resource(p_actor_id uuid, p_resource_id uuid) from public, anon, authenticated;
-grant execute on function public.cms_api_publish_resource(p_actor_id uuid, p_resource_id uuid) to service_role;
-revoke all on function public.cms_api_register_self(p_actor_id uuid, p_display_name text) from public, anon, authenticated;
-grant execute on function public.cms_api_register_self(p_actor_id uuid, p_display_name text) to service_role;
-revoke all on function public.cms_api_revoke_role(p_actor_id uuid, p_assignment_id uuid, p_note text) from public, anon, authenticated;
-grant execute on function public.cms_api_revoke_role(p_actor_id uuid, p_assignment_id uuid, p_note text) to service_role;
-revoke all on function public.cms_api_submit_for_review(p_actor_id uuid, p_content_id uuid) from public, anon, authenticated;
-grant execute on function public.cms_api_submit_for_review(p_actor_id uuid, p_content_id uuid) to service_role;
-revoke all on function public.cms_api_submit_resource_for_review(p_actor_id uuid, p_resource_id uuid) from public, anon, authenticated;
-grant execute on function public.cms_api_submit_resource_for_review(p_actor_id uuid, p_resource_id uuid) to service_role;
-revoke all on function public.cms_api_update_authority_identity(p_actor_id uuid, p_authority_id uuid, p_identity_status text, p_evidence_url text, p_notes text) from public, anon, authenticated;
-grant execute on function public.cms_api_update_authority_identity(p_actor_id uuid, p_authority_id uuid, p_identity_status text, p_evidence_url text, p_notes text) to service_role;
-revoke all on function public.cms_api_update_draft(p_actor_id uuid, p_content_id uuid, p_title text, p_summary text, p_body jsonb, p_issuer_name text, p_document_number text, p_issue_date date, p_effective_from date, p_effective_until date, p_deadline date, p_applicability_status text, p_applicability_summary text, p_validity_status text, p_urgency text, p_last_verified_at timestamp with time zone, p_hindi_explanation jsonb, p_change_reason text) from public, anon, authenticated;
-grant execute on function public.cms_api_update_draft(p_actor_id uuid, p_content_id uuid, p_title text, p_summary text, p_body jsonb, p_issuer_name text, p_document_number text, p_issue_date date, p_effective_from date, p_effective_until date, p_deadline date, p_applicability_status text, p_applicability_summary text, p_validity_status text, p_urgency text, p_last_verified_at timestamp with time zone, p_hindi_explanation jsonb, p_change_reason text) to service_role;
-revoke all on function public.cms_api_update_resource_draft(p_actor_id uuid, p_resource_id uuid, p_title text, p_description text, p_source_id uuid, p_source_url text, p_class_level text, p_subject text, p_resource_type text, p_language text, p_author_or_publisher text, p_rights_status text, p_rights_evidence_url text, p_can_download boolean, p_download_url text, p_file_format text, p_file_size_bytes bigint, p_edition text, p_change_reason text) from public, anon, authenticated;
-grant execute on function public.cms_api_update_resource_draft(p_actor_id uuid, p_resource_id uuid, p_title text, p_description text, p_source_id uuid, p_source_url text, p_class_level text, p_subject text, p_resource_type text, p_language text, p_author_or_publisher text, p_rights_status text, p_rights_evidence_url text, p_can_download boolean, p_download_url text, p_file_format text, p_file_size_bytes bigint, p_edition text, p_change_reason text) to service_role;
-revoke all on function public.cms_api_verify_document(p_actor_id uuid, p_document_id uuid, p_verification_status text, p_evidence_url text, p_notes text) from public, anon, authenticated;
-grant execute on function public.cms_api_verify_document(p_actor_id uuid, p_document_id uuid, p_verification_status text, p_evidence_url text, p_notes text) to service_role;
-revoke all on function public.cms_api_verify_source(p_actor_id uuid, p_source_id uuid, p_verification_status text, p_evidence_url text, p_live_listing_verified boolean, p_notes text) from public, anon, authenticated;
-grant execute on function public.cms_api_verify_source(p_actor_id uuid, p_source_id uuid, p_verification_status text, p_evidence_url text, p_live_listing_verified boolean, p_notes text) to service_role;
+revoke all on function public.cms_api_assign_role(uuid,uuid,text,text) from public, anon, authenticated;
+grant execute on function public.cms_api_assign_role(uuid,uuid,text,text) to service_role;
+revoke all on function public.cms_api_attach_document(uuid,uuid,uuid,boolean) from public, anon, authenticated;
+grant execute on function public.cms_api_attach_document(uuid,uuid,uuid,boolean) to service_role;
+revoke all on function public.cms_api_attach_source(uuid,uuid,uuid,text,boolean) from public, anon, authenticated;
+grant execute on function public.cms_api_attach_source(uuid,uuid,uuid,text,boolean) to service_role;
+revoke all on function public.cms_api_claim_first_admin(uuid,text) from public, anon, authenticated;
+grant execute on function public.cms_api_claim_first_admin(uuid,text) to service_role;
+revoke all on function public.cms_api_create_authority(uuid,text,text,text,text,text) from public, anon, authenticated;
+grant execute on function public.cms_api_create_authority(uuid,text,text,text,text,text) to service_role;
+revoke all on function public.cms_api_create_document(uuid,text,text,text,uuid,uuid,text,date,date,date,text,text,text) from public, anon, authenticated;
+grant execute on function public.cms_api_create_document(uuid,text,text,text,uuid,uuid,text,date,date,date,text,text,text) to service_role;
+revoke all on function public.cms_api_create_draft(uuid,text,text,text,text,text,jsonb,text) from public, anon, authenticated;
+grant execute on function public.cms_api_create_draft(uuid,text,text,text,text,text,jsonb,text) to service_role;
+revoke all on function public.cms_api_create_resource_draft(uuid,text,text,text,uuid,text,text,text,text,text,text,text,text,boolean,text,text,bigint,text,text) from public, anon, authenticated;
+grant execute on function public.cms_api_create_resource_draft(uuid,text,text,text,uuid,text,text,text,text,text,text,text,text,boolean,text,text,bigint,text,text) to service_role;
+revoke all on function public.cms_api_create_source(uuid,text,text,text,text,text,uuid,text,text,text) from public, anon, authenticated;
+grant execute on function public.cms_api_create_source(uuid,text,text,text,text,text,uuid,text,text,text) to service_role;
+revoke all on function public.cms_api_create_source_v2(uuid,text,text,text,text,uuid,text,text,text,text[],text,text) from public, anon, authenticated;
+grant execute on function public.cms_api_create_source_v2(uuid,text,text,text,text,uuid,text,text,text,text[],text,text) to service_role;
+revoke all on function public.cms_api_dashboard(uuid) from public, anon, authenticated;
+grant execute on function public.cms_api_dashboard(uuid) to service_role;
+revoke all on function public.cms_api_decide_resource_review(uuid,uuid,text,text) from public, anon, authenticated;
+grant execute on function public.cms_api_decide_resource_review(uuid,uuid,text,text) to service_role;
+revoke all on function public.cms_api_decide_review(uuid,uuid,text,text) from public, anon, authenticated;
+grant execute on function public.cms_api_decide_review(uuid,uuid,text,text) to service_role;
+revoke all on function public.cms_api_list_authorities(uuid) from public, anon, authenticated;
+grant execute on function public.cms_api_list_authorities(uuid) to service_role;
+revoke all on function public.cms_api_list_content(uuid,text,integer,integer) from public, anon, authenticated;
+grant execute on function public.cms_api_list_content(uuid,text,integer,integer) to service_role;
+revoke all on function public.cms_api_list_documents(uuid,integer,integer) from public, anon, authenticated;
+grant execute on function public.cms_api_list_documents(uuid,integer,integer) to service_role;
+revoke all on function public.cms_api_list_resource_reviews(uuid,text) from public, anon, authenticated;
+grant execute on function public.cms_api_list_resource_reviews(uuid,text) to service_role;
+revoke all on function public.cms_api_list_resources(uuid) from public, anon, authenticated;
+grant execute on function public.cms_api_list_resources(uuid) to service_role;
+revoke all on function public.cms_api_list_reviews(uuid,text) from public, anon, authenticated;
+grant execute on function public.cms_api_list_reviews(uuid,text) to service_role;
+revoke all on function public.cms_api_list_sources(uuid,integer,integer) from public, anon, authenticated;
+grant execute on function public.cms_api_list_sources(uuid,integer,integer) to service_role;
+revoke all on function public.cms_api_list_users(uuid,integer,integer) from public, anon, authenticated;
+grant execute on function public.cms_api_list_users(uuid,integer,integer) to service_role;
+revoke all on function public.cms_api_me(uuid) from public, anon, authenticated;
+grant execute on function public.cms_api_me(uuid) to service_role;
+revoke all on function public.cms_api_publish(uuid,uuid) from public, anon, authenticated;
+grant execute on function public.cms_api_publish(uuid,uuid) to service_role;
+revoke all on function public.cms_api_publish_resource(uuid,uuid) from public, anon, authenticated;
+grant execute on function public.cms_api_publish_resource(uuid,uuid) to service_role;
+revoke all on function public.cms_api_register_self(uuid,text) from public, anon, authenticated;
+grant execute on function public.cms_api_register_self(uuid,text) to service_role;
+revoke all on function public.cms_api_revoke_role(uuid,uuid,text) from public, anon, authenticated;
+grant execute on function public.cms_api_revoke_role(uuid,uuid,text) to service_role;
+revoke all on function public.cms_api_submit_for_review(uuid,uuid) from public, anon, authenticated;
+grant execute on function public.cms_api_submit_for_review(uuid,uuid) to service_role;
+revoke all on function public.cms_api_submit_resource_for_review(uuid,uuid) from public, anon, authenticated;
+grant execute on function public.cms_api_submit_resource_for_review(uuid,uuid) to service_role;
+revoke all on function public.cms_api_update_authority_identity(uuid,uuid,text,text,text) from public, anon, authenticated;
+grant execute on function public.cms_api_update_authority_identity(uuid,uuid,text,text,text) to service_role;
+revoke all on function public.cms_api_update_draft(uuid,uuid,text,text,jsonb,text,text,date,date,date,date,text,text,text,text,zone,jsonb,text) from public, anon, authenticated;
+grant execute on function public.cms_api_update_draft(uuid,uuid,text,text,jsonb,text,text,date,date,date,date,text,text,text,text,zone,jsonb,text) to service_role;
+revoke all on function public.cms_api_update_resource_draft(uuid,uuid,text,text,uuid,text,text,text,text,text,text,text,text,boolean,text,text,bigint,text,text) from public, anon, authenticated;
+grant execute on function public.cms_api_update_resource_draft(uuid,uuid,text,text,uuid,text,text,text,text,text,text,text,text,boolean,text,text,bigint,text,text) to service_role;
+revoke all on function public.cms_api_verify_document(uuid,uuid,text,text,text) from public, anon, authenticated;
+grant execute on function public.cms_api_verify_document(uuid,uuid,text,text,text) to service_role;
+revoke all on function public.cms_api_verify_source(uuid,uuid,text,text,boolean,text) from public, anon, authenticated;
+grant execute on function public.cms_api_verify_source(uuid,uuid,text,text,boolean,text) to service_role;
 
 revoke all on function public.shikshavaani_public_snapshot() from public;
 
@@ -2925,8 +2925,8 @@ end;
 $function$
 ;
 
-revoke all on function public.cms_api_decide_resource_review(p_actor_id uuid, p_task_id uuid, p_decision text, p_note text) from public, anon, authenticated;
-grant execute on function public.cms_api_decide_resource_review(p_actor_id uuid, p_task_id uuid, p_decision text, p_note text) to service_role;
+revoke all on function public.cms_api_decide_resource_review(uuid,uuid,text,text) from public, anon, authenticated;
+grant execute on function public.cms_api_decide_resource_review(uuid,uuid,text,text) to service_role;
 CREATE OR REPLACE FUNCTION public.cms_api_publish_resource(p_actor_id uuid, p_resource_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -2980,8 +2980,8 @@ end;
 $function$
 ;
 
-revoke all on function public.cms_api_publish_resource(p_actor_id uuid, p_resource_id uuid) from public, anon, authenticated;
-grant execute on function public.cms_api_publish_resource(p_actor_id uuid, p_resource_id uuid) to service_role;
+revoke all on function public.cms_api_publish_resource(uuid,uuid) from public, anon, authenticated;
+grant execute on function public.cms_api_publish_resource(uuid,uuid) to service_role;
 CREATE OR REPLACE FUNCTION public.cms_api_save_draft(p_actor_id uuid, p_content_id uuid, p_title text, p_summary text, p_body jsonb, p_issuer_name text, p_document_number text, p_issue_date date, p_effective_from date, p_deadline date, p_last_verified_at date, p_applicability_status text, p_applicability_summary text, p_validity_status text, p_urgency text, p_hindi_explanation jsonb, p_change_reason text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -3087,8 +3087,8 @@ end;
 $function$
 ;
 
-revoke all on function public.cms_api_save_draft(p_actor_id uuid, p_content_id uuid, p_title text, p_summary text, p_body jsonb, p_issuer_name text, p_document_number text, p_issue_date date, p_effective_from date, p_deadline date, p_last_verified_at date, p_applicability_status text, p_applicability_summary text, p_validity_status text, p_urgency text, p_hindi_explanation jsonb, p_change_reason text) from public, anon, authenticated;
-grant execute on function public.cms_api_save_draft(p_actor_id uuid, p_content_id uuid, p_title text, p_summary text, p_body jsonb, p_issuer_name text, p_document_number text, p_issue_date date, p_effective_from date, p_deadline date, p_last_verified_at date, p_applicability_status text, p_applicability_summary text, p_validity_status text, p_urgency text, p_hindi_explanation jsonb, p_change_reason text) to service_role;
+revoke all on function public.cms_api_save_draft(uuid,uuid,text,text,jsonb,text,text,date,date,date,date,text,text,text,text,jsonb,text) from public, anon, authenticated;
+grant execute on function public.cms_api_save_draft(uuid,uuid,text,text,jsonb,text,text,date,date,date,date,text,text,text,text,jsonb,text) to service_role;
 CREATE OR REPLACE FUNCTION public.cms_api_save_resource_draft(p_actor_id uuid, p_resource_id uuid, p_title text, p_description text, p_source_id uuid, p_source_url text, p_class_level text, p_subject text, p_resource_type text, p_language text, p_author_or_publisher text, p_rights_status text, p_rights_evidence_url text, p_can_download boolean, p_download_url text, p_file_format text, p_file_size_bytes bigint, p_edition text, p_change_reason text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -3180,8 +3180,8 @@ end;
 $function$
 ;
 
-revoke all on function public.cms_api_save_resource_draft(p_actor_id uuid, p_resource_id uuid, p_title text, p_description text, p_source_id uuid, p_source_url text, p_class_level text, p_subject text, p_resource_type text, p_language text, p_author_or_publisher text, p_rights_status text, p_rights_evidence_url text, p_can_download boolean, p_download_url text, p_file_format text, p_file_size_bytes bigint, p_edition text, p_change_reason text) from public, anon, authenticated;
-grant execute on function public.cms_api_save_resource_draft(p_actor_id uuid, p_resource_id uuid, p_title text, p_description text, p_source_id uuid, p_source_url text, p_class_level text, p_subject text, p_resource_type text, p_language text, p_author_or_publisher text, p_rights_status text, p_rights_evidence_url text, p_can_download boolean, p_download_url text, p_file_format text, p_file_size_bytes bigint, p_edition text, p_change_reason text) to service_role;
+revoke all on function public.cms_api_save_resource_draft(uuid,uuid,text,text,uuid,text,text,text,text,text,text,text,text,boolean,text,text,bigint,text,text) from public, anon, authenticated;
+grant execute on function public.cms_api_save_resource_draft(uuid,uuid,text,text,uuid,text,text,text,text,text,text,text,text,boolean,text,text,bigint,text,text) to service_role;
 
 
 -- Latest version-safe publishing and public-cache definitions (2026-12-15)
@@ -3393,9 +3393,9 @@ end;
 $function$
 ;
 
-revoke all on function public.cms_api_decide_resource_review(p_actor_id uuid, p_task_id uuid, p_decision text, p_note text) from public, anon, authenticated;
+revoke all on function public.cms_api_decide_resource_review(uuid,uuid,text,text) from public, anon, authenticated;
 
-grant execute on function public.cms_api_decide_resource_review(p_actor_id uuid, p_task_id uuid, p_decision text, p_note text) to service_role;
+grant execute on function public.cms_api_decide_resource_review(uuid,uuid,text,text) to service_role;
 
 CREATE OR REPLACE FUNCTION public.cms_api_decide_review(p_actor_id uuid, p_task_id uuid, p_decision text, p_note text DEFAULT NULL::text)
  RETURNS jsonb
@@ -3485,9 +3485,9 @@ end;
 $function$
 ;
 
-revoke all on function public.cms_api_decide_review(p_actor_id uuid, p_task_id uuid, p_decision text, p_note text) from public, anon, authenticated;
+revoke all on function public.cms_api_decide_review(uuid,uuid,text,text) from public, anon, authenticated;
 
-grant execute on function public.cms_api_decide_review(p_actor_id uuid, p_task_id uuid, p_decision text, p_note text) to service_role;
+grant execute on function public.cms_api_decide_review(uuid,uuid,text,text) to service_role;
 
 CREATE OR REPLACE FUNCTION public.cms_api_publish_resource(p_actor_id uuid, p_resource_id uuid)
  RETURNS jsonb
@@ -3542,9 +3542,9 @@ end;
 $function$
 ;
 
-revoke all on function public.cms_api_publish_resource(p_actor_id uuid, p_resource_id uuid) from public, anon, authenticated;
+revoke all on function public.cms_api_publish_resource(uuid,uuid) from public, anon, authenticated;
 
-grant execute on function public.cms_api_publish_resource(p_actor_id uuid, p_resource_id uuid) to service_role;
+grant execute on function public.cms_api_publish_resource(uuid,uuid) to service_role;
 
 CREATE OR REPLACE FUNCTION public.cms_api_save_draft(p_actor_id uuid, p_content_id uuid, p_title text, p_summary text, p_body jsonb, p_issuer_name text, p_document_number text, p_issue_date date, p_effective_from date, p_deadline date, p_last_verified_at date, p_applicability_status text, p_applicability_summary text, p_validity_status text, p_urgency text, p_hindi_explanation jsonb, p_change_reason text)
  RETURNS jsonb
@@ -3651,9 +3651,9 @@ end;
 $function$
 ;
 
-revoke all on function public.cms_api_save_draft(p_actor_id uuid, p_content_id uuid, p_title text, p_summary text, p_body jsonb, p_issuer_name text, p_document_number text, p_issue_date date, p_effective_from date, p_deadline date, p_last_verified_at date, p_applicability_status text, p_applicability_summary text, p_validity_status text, p_urgency text, p_hindi_explanation jsonb, p_change_reason text) from public, anon, authenticated;
+revoke all on function public.cms_api_save_draft(uuid,uuid,text,text,jsonb,text,text,date,date,date,date,text,text,text,text,jsonb,text) from public, anon, authenticated;
 
-grant execute on function public.cms_api_save_draft(p_actor_id uuid, p_content_id uuid, p_title text, p_summary text, p_body jsonb, p_issuer_name text, p_document_number text, p_issue_date date, p_effective_from date, p_deadline date, p_last_verified_at date, p_applicability_status text, p_applicability_summary text, p_validity_status text, p_urgency text, p_hindi_explanation jsonb, p_change_reason text) to service_role;
+grant execute on function public.cms_api_save_draft(uuid,uuid,text,text,jsonb,text,text,date,date,date,date,text,text,text,text,jsonb,text) to service_role;
 
 CREATE OR REPLACE FUNCTION public.cms_api_save_resource_draft(p_actor_id uuid, p_resource_id uuid, p_title text, p_description text, p_source_id uuid, p_source_url text, p_class_level text, p_subject text, p_resource_type text, p_language text, p_author_or_publisher text, p_rights_status text, p_rights_evidence_url text, p_can_download boolean, p_download_url text, p_file_format text, p_file_size_bytes bigint, p_edition text, p_change_reason text)
  RETURNS jsonb
@@ -3746,8 +3746,8 @@ end;
 $function$
 ;
 
-revoke all on function public.cms_api_save_resource_draft(p_actor_id uuid, p_resource_id uuid, p_title text, p_description text, p_source_id uuid, p_source_url text, p_class_level text, p_subject text, p_resource_type text, p_language text, p_author_or_publisher text, p_rights_status text, p_rights_evidence_url text, p_can_download boolean, p_download_url text, p_file_format text, p_file_size_bytes bigint, p_edition text, p_change_reason text) from public, anon, authenticated;
+revoke all on function public.cms_api_save_resource_draft(uuid,uuid,text,text,uuid,text,text,text,text,text,text,text,text,boolean,text,text,bigint,text,text) from public, anon, authenticated;
 
-grant execute on function public.cms_api_save_resource_draft(p_actor_id uuid, p_resource_id uuid, p_title text, p_description text, p_source_id uuid, p_source_url text, p_class_level text, p_subject text, p_resource_type text, p_language text, p_author_or_publisher text, p_rights_status text, p_rights_evidence_url text, p_can_download boolean, p_download_url text, p_file_format text, p_file_size_bytes bigint, p_edition text, p_change_reason text) to service_role;
+grant execute on function public.cms_api_save_resource_draft(uuid,uuid,text,text,uuid,text,text,text,text,text,text,text,text,boolean,text,text,bigint,text,text) to service_role;
 
 grant execute on function cms_private.build_public_snapshot() to service_role;
